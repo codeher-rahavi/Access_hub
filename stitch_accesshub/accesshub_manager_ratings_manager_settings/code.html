@@ -1,0 +1,456 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AccessHub Manager — Ratings &amp; Manager Settings</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#157347',
+        'on-success': '#FFFFFF',
+        'success-container': '#D1FAE5',
+        'on-success-container': '#065F46',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#004349',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F5C63',
+        'light-on-primary-container': '#CAF9FF',
+        'light-secondary': '#A23E18',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDBCF',
+        'light-on-secondary-container': '#6F2000',
+        'light-tertiary': '#5C310E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDCC6',
+        'light-on-tertiary-container': '#4E2504',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FAFA',
+        'light-on-background': '#191C1D',
+        'light-surface': '#F8FAFA',
+        'light-surface-dim': '#D8DADA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F4F4',
+        'light-surface-container': '#ECEEEE',
+        'light-surface-container-high': '#E6E8E8',
+        'light-surface-container-highest': '#E1E3E3',
+        'light-on-surface': '#191C1D',
+        'light-surface-variant': '#DBE4E5',
+        'light-on-surface-variant': '#3F484A',
+        'light-outline': '#6F797A',
+        'light-outline-variant': '#BFC8C9',
+        'light-inverse-surface': '#2E3131',
+        'light-inverse-on-surface': '#EFF1F1',
+        'light-inverse-primary': '#90D1D9',
+        'dark-primary': '#90D1D9',
+        'dark-on-primary': '#00363B',
+        'dark-primary-container': '#0F5C63',
+        'dark-on-primary-container': '#CAF9FF',
+        'dark-secondary': '#FFB59C',
+        'dark-on-secondary': '#5C1900',
+        'dark-secondary-container': '#852A03',
+        'dark-on-secondary-container': '#FFDBCF',
+        'dark-tertiary': '#FCB88B',
+        'dark-on-tertiary': '#4E2504',
+        'dark-tertiary-container': '#784723',
+        'dark-on-tertiary-container': '#FFDCC6',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111414',
+        'dark-on-background': '#E1E3E3',
+        'dark-surface': '#111414',
+        'dark-surface-dim': '#111414',
+        'dark-surface-bright': '#363A3A',
+        'dark-surface-container-lowest': '#0B0F0F',
+        'dark-surface-container-low': '#191C1D',
+        'dark-surface-container': '#1D2021',
+        'dark-surface-container-high': '#272B2B',
+        'dark-surface-container-highest': '#323536',
+        'dark-on-surface': '#E1E3E3',
+        'dark-surface-variant': '#3F484A',
+        'dark-on-surface-variant': '#BFC8C9',
+        'dark-outline': '#899294',
+        'dark-outline-variant': '#3F484A',
+        'dark-inverse-surface': '#E1E3E3',
+        'dark-inverse-on-surface': '#2E3131',
+        'dark-inverse-primary': '#21676F',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-light-surface dark:bg-dark-surface pb-24 lg:pb-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Distinct Manager Top Bar (Inverse Surface) -->
+    <header class="sticky top-0 z-30 bg-light-inverse-surface dark:bg-dark-primary-container text-light-inverse-on-surface dark:text-dark-on-primary-container border-b border-light-outline dark:border-dark-outline">
+      <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg h-16 flex items-center justify-between gap-gutter-sm sm:gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm sm:gap-gutter-md min-w-0">
+          <button type="button" onclick="document.getElementById(&#39;manager-sidebar&#39;).classList.toggle(&#39;hidden&#39;)" aria-label="Toggle manager navigation" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-light-surface-container-highest dark:bg-dark-surface-container-highest text-light-on-surface dark:text-dark-on-surface shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+          <a href="#overview" class="flex items-center gap-gutter-sm rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-inverse-primary dark:focus-visible:text-dark-primary min-w-0">
+            <span class="w-9 h-9 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">admin_panel_settings</span>
+            </span>
+            <div class="flex flex-col min-w-0">
+              <span class="font-headline text-title-lg leading-none" data-design-text-token="title-lg">AccessHub</span>
+              <span class="hidden sm:inline font-mono text-mono-sm text-light-inverse-primary dark:text-dark-primary" data-design-text-token="mono-sm">Manager Console · westfield.edu</span>
+            </div>
+          </a>
+          <span class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-label text-label-sm" data-design-text-token="label-sm">
+            <span class="material-symbols-outlined text-label-md" aria-hidden="true">shield_person</span>
+            Authorized Manager
+          </span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm sm:gap-gutter-md shrink-0">
+          <span class="hidden md:inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-inverse-primary dark:text-dark-primary" data-design-text-token="mono-sm">
+            <span class="material-symbols-outlined text-label-md" aria-hidden="true">history</span>
+            Audit Log Active
+          </span>
+          <button id="theme-toggle-btn" type="button" onclick="toggleTheme()" aria-label="Switch to dark theme" class="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-highest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-inverse-primary dark:focus-visible:ring-dark-primary transition-colors duration-state-change ease-state-change"><span id="theme-toggle-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">dark_mode</span></button>
+          <div class="flex items-center gap-gutter-xs sm:gap-gutter-sm p-gutter-xs sm:pl-gutter-xs sm:pr-gutter-sm sm:py-gutter-xs rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest text-light-on-surface dark:text-dark-on-surface">
+            <span class="w-7 h-7 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary inline-flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">DR</span>
+            <span class="hidden sm:inline font-label text-label-md" data-design-text-token="label-md">Dr. R. Vance</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Manager Workspace Shell -->
+    <div class="flex-1 w-full max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg pt-gutter-lg pb-24 lg:pb-gutter-lg grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-gutter-lg items-start">
+
+      <!-- Persistent Manager Sidebar -->
+      <aside id="manager-sidebar" aria-label="Manager navigation" class="hidden lg:flex bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-md flex-col gap-gutter-md">
+        <nav class="flex flex-col gap-gutter-xs">
+          <a href="#overview" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-lowest dark:hover:bg-dark-surface-container-lowest hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            Overview &amp; Analytics
+          </a>
+          <a href="#users" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-lowest dark:hover:bg-dark-surface-container-lowest hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+            User Management
+          </a>
+          <a href="#resources" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-lowest dark:hover:bg-dark-surface-container-lowest hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md" data-design-text-token="label-md">
+            <span class="inline-flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">inventory_2</span>
+              Resource Moderation
+            </span>
+            <span class="px-gutter-xs rounded-full bg-warning-container text-on-warning-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">6</span>
+          </a>
+          <a href="#disputes" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-lowest dark:hover:bg-dark-surface-container-lowest hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md" data-design-text-token="label-md">
+            <span class="inline-flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">gavel</span>
+              Reports &amp; Disputes
+            </span>
+            <span class="px-gutter-xs rounded-full bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">4</span>
+          </a>
+          <a href="#ratings" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">star_half</span>
+            Rating Management
+          </a>
+          <a href="#settings" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-lowest dark:hover:bg-dark-surface-container-lowest hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+            Manager Settings
+          </a>
+        </nav>
+
+        <div class="pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Access Governance</span>
+          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+            Ordinary student registration never creates a manager account. Only existing authorized managers can appoint peers.
+          </p>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="flex flex-col gap-gutter-xl">
+
+        <!-- SECTION 1: RATING MANAGEMENT -->
+        <section aria-labelledby="ratings-heading" class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 id="ratings-heading" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Rating Management</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">
+              Review disputed condition and punctuality ratings separately while preserving the full audit trail.
+            </p>
+          </div>
+
+          <article class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col">
+                <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">TXN-3994 · Organic Chemistry Lab Manual</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Lender: Devon Brooks → Borrower: Jordan Alvarez · Nov 28, 2026</span>
+              </div>
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container font-mono text-mono-sm" data-design-text-token="mono-sm">Appeal Pending</span>
+            </div>
+
+            <!-- Separate Condition vs Punctuality Review -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+              <div class="p-gutter-md rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+                <div class="flex flex-wrap items-center justify-between gap-gutter-xs">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Condition Feedback (Disputed)</span>
+                  <span class="font-mono text-mono-sm text-light-error dark:text-dark-error" data-design-text-token="mono-sm">Marked: Damaged</span>
+                </div>
+                <select class="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+                  <option>Uphold Damaged Rating</option>
+                  <option selected>Override to Good (Pre-existing wear)</option>
+                  <option>Exclude from Reputation Score</option>
+                </select>
+              </div>
+
+              <div class="p-gutter-md rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+                <div class="flex flex-wrap items-center justify-between gap-gutter-xs">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Punctuality Feedback (Undisputed)</span>
+                  <span class="font-mono text-mono-sm text-success dark:text-success-container" data-design-text-token="mono-sm">Marked: On-time</span>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Returned on agreed date (Nov 28). No moderation action required.</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+              <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">Original rating history is preserved in audit log</span>
+              <button type="button" onclick="recordRatingDecision(this)" class="w-full sm:w-auto px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container font-label text-label-md" data-design-text-token="label-md">
+                Record Moderation Decision
+              </button>
+            </div>
+          </article>
+        </section>
+
+        <!-- SECTION 2: MANAGER SETTINGS & RESTRICTED APPOINTMENT -->
+        <section aria-labelledby="settings-heading" class="flex flex-col gap-gutter-md">
+          <h2 id="settings-heading" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Manager Settings &amp; Governance</h2>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md items-stretch">
+            <!-- Manager Profile & Security -->
+            <article class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-md">
+              <h3 class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Manager Profile &amp; Security</h3>
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-11 h-11 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary inline-flex items-center justify-center font-headline text-title-md shrink-0" data-design-text-token="title-md">DR</span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Dr. Rebecca Vance</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant break-all" data-design-text-token="mono-sm">r.vance@westfield.edu · Lead Manager</span>
+                </div>
+              </div>
+              <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Institutional Email OTP</span>
+                  <span class="font-mono text-mono-sm text-success dark:text-success-container shrink-0" data-design-text-token="mono-sm">Enforced ✓</span>
+                </div>
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Session Audit Logging</span>
+                  <span class="font-mono text-mono-sm text-success dark:text-success-container shrink-0" data-design-text-token="mono-sm">Active ✓</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Authorized Manager List & Appointment -->
+            <article class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <h3 class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Authorized Managers</h3>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">3 active</span>
+              </div>
+
+              <ul class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+                <li class="py-gutter-xs flex items-center justify-between">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Dr. Rebecca Vance</span>
+                  <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary" data-design-text-token="mono-sm">Lead Manager</span>
+                </li>
+                <li class="py-gutter-xs flex items-center justify-between">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Mateo Alvarez</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">Moderator</span>
+                </li>
+                <li class="py-gutter-xs flex items-center justify-between">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Prof. Linnea Cho</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">Moderator</span>
+                </li>
+              </ul>
+
+              <form onsubmit="openAppointModal(event)" class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Appoint Verified Institutional User (Restricted)</span>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm">
+                  <input id="appoint-email-input" type="email" required placeholder="verified.user@westfield.edu" class="flex-1 rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+                  <button type="submit" id="appoint-btn" class="shrink-0 px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container font-label text-label-md" data-design-text-token="label-md">Appoint</button>
+                </div>
+              </form>
+            </article>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation (Manager Only) -->
+    <nav aria-label="Manager mobile navigation" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-light-inverse-surface dark:bg-dark-primary-container text-light-inverse-on-surface dark:text-dark-on-primary-container border-t border-light-outline dark:border-dark-outline px-gutter-xs py-gutter-xs grid grid-cols-3 gap-gutter-xs">
+      <a href="#overview" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-inverse-on-surface/80 dark:text-dark-on-primary-container/80 hover:text-light-inverse-on-surface dark:hover:text-dark-on-primary-container">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Overview</span>
+      </a>
+      <a href="#users" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-inverse-on-surface/80 dark:text-dark-on-primary-container/80 hover:text-light-inverse-on-surface dark:hover:text-dark-on-primary-container">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">gavel</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Moderation</span>
+      </a>
+      <a href="#settings" aria-current="page" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-inverse-primary dark:text-dark-primary">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Governance</span>
+      </a>
+    </nav>
+
+    <!-- Confirm Manager Appointment Dialog -->
+    <div id="appoint-modal" role="dialog" aria-modal="true" aria-labelledby="appoint-modal-title" class="hidden fixed inset-0 z-50 bg-light-on-surface/40 dark:bg-dark-on-surface/40 flex items-center justify-center p-gutter-md">
+      <div class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg max-w-md w-full max-h-[921px] overflow-y-auto p-gutter-lg flex flex-col gap-gutter-md" data-stitch-vh="max-h-[921px]===max-h-[90vh]">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-9 h-9 rounded-full bg-warning-container text-on-warning-container inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">admin_panel_settings</span>
+            </span>
+            <h2 id="appoint-modal-title" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Confirm Manager Appointment</h2>
+          </div>
+          <button type="button" onclick="closeAppointModal()" aria-label="Close appointment dialog" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+          You are about to grant authorized manager privileges to <span id="appoint-target-email" class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface break-all" data-design-text-token="mono-md"></span>.
+        </p>
+
+        <div class="p-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">
+          Authorized managers can moderate resources, resolve disputes, restrict accounts, and appoint peers. This action is recorded in the platform audit log.
+        </div>
+
+        <div class="flex items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <button type="button" onclick="closeAppointModal()" class="px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low font-label text-label-md" data-design-text-token="label-md">Cancel</button>
+          <button type="button" onclick="confirmAppointManager()" class="px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container font-label text-label-md" data-design-text-token="label-md">Confirm Appointment</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function recordRatingDecision(btn) {
+      btn.textContent = 'Decision Recorded & Audited ✓';
+      btn.disabled = true;
+      btn.className = 'px-gutter-md py-gutter-sm rounded bg-success-container text-on-success-container font-label text-label-md';
+    }
+
+    function openAppointModal(event) {
+      event.preventDefault();
+      const email = document.getElementById('appoint-email-input').value.trim();
+      if (!email) return;
+      document.getElementById('appoint-target-email').textContent = email;
+      document.getElementById('appoint-modal').classList.remove('hidden');
+    }
+
+    function closeAppointModal() {
+      document.getElementById('appoint-modal').classList.add('hidden');
+    }
+
+    function confirmAppointManager() {
+      closeAppointModal();
+      const btn = document.getElementById('appoint-btn');
+      btn.textContent = 'Invitation Sent ✓';
+      btn.disabled = true;
+      btn.className = 'shrink-0 px-gutter-md py-gutter-sm rounded bg-success-container text-on-success-container font-label text-label-md';
+    }
+  </script>
+
+  <script>
+    (function initTheme() {
+      const saved = localStorage.getItem("accesshub-theme");
+      if (saved === "dark") {
+        document.documentElement.classList.add("dark");
+      }
+      const icon = document.getElementById("theme-toggle-icon");
+      const btn = document.getElementById("theme-toggle-btn");
+      const isDark = document.documentElement.classList.contains("dark");
+      if (icon) icon.textContent = isDark ? "light_mode" : "dark_mode";
+      if (btn) btn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+    })();
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem("accesshub-theme", isDark ? "dark" : "light");
+      const icon = document.getElementById("theme-toggle-icon");
+      const btn = document.getElementById("theme-toggle-btn");
+      if (icon) icon.textContent = isDark ? "light_mode" : "dark_mode";
+      if (btn) btn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+    }
+  </script>
+
+
+</body></html>

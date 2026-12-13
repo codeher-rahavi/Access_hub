@@ -1,0 +1,857 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AccessHub — Share / Upload Resource</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#157347',
+        'on-success': '#FFFFFF',
+        'success-container': '#D1FAE5',
+        'on-success-container': '#065F46',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#004349',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F5C63',
+        'light-on-primary-container': '#CAF9FF',
+        'light-secondary': '#A23E18',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDBCF',
+        'light-on-secondary-container': '#6F2000',
+        'light-tertiary': '#5C310E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDCC6',
+        'light-on-tertiary-container': '#4E2504',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FAFA',
+        'light-on-background': '#191C1D',
+        'light-surface': '#F8FAFA',
+        'light-surface-dim': '#D8DADA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F4F4',
+        'light-surface-container': '#ECEEEE',
+        'light-surface-container-high': '#E6E8E8',
+        'light-surface-container-highest': '#E1E3E3',
+        'light-on-surface': '#191C1D',
+        'light-surface-variant': '#DBE4E5',
+        'light-on-surface-variant': '#3F484A',
+        'light-outline': '#6F797A',
+        'light-outline-variant': '#BFC8C9',
+        'light-inverse-surface': '#2E3131',
+        'light-inverse-on-surface': '#EFF1F1',
+        'light-inverse-primary': '#90D1D9',
+        'dark-primary': '#90D1D9',
+        'dark-on-primary': '#00363B',
+        'dark-primary-container': '#0F5C63',
+        'dark-on-primary-container': '#CAF9FF',
+        'dark-secondary': '#FFB59C',
+        'dark-on-secondary': '#5C1900',
+        'dark-secondary-container': '#852A03',
+        'dark-on-secondary-container': '#FFDBCF',
+        'dark-tertiary': '#FCB88B',
+        'dark-on-tertiary': '#4E2504',
+        'dark-tertiary-container': '#784723',
+        'dark-on-tertiary-container': '#FFDCC6',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111414',
+        'dark-on-background': '#E1E3E3',
+        'dark-surface': '#111414',
+        'dark-surface-dim': '#111414',
+        'dark-surface-bright': '#363A3A',
+        'dark-surface-container-lowest': '#0B0F0F',
+        'dark-surface-container-low': '#191C1D',
+        'dark-surface-container': '#1D2021',
+        'dark-surface-container-high': '#272B2B',
+        'dark-surface-container-highest': '#323536',
+        'dark-on-surface': '#E1E3E3',
+        'dark-surface-variant': '#3F484A',
+        'dark-on-surface-variant': '#BFC8C9',
+        'dark-outline': '#899294',
+        'dark-outline-variant': '#3F484A',
+        'dark-inverse-surface': '#E1E3E3',
+        'dark-inverse-on-surface': '#2E3131',
+        'dark-inverse-primary': '#21676F',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-light-surface dark:bg-dark-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top App Shell Header -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg h-16 flex items-center justify-between gap-gutter-sm sm:gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <a href="#discover" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary rounded min-w-0">
+            <span class="w-9 h-9 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">school</span>
+            </span>
+            <div class="flex flex-col min-w-0">
+              <span class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface leading-none" data-design-text-token="title-lg">AccessHub</span>
+              <span class="hidden sm:inline font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">westfield.edu · Verified</span>
+            </div>
+          </a>
+
+          <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-xs ml-gutter-lg">
+            <a href="#discover" class="shrink-0 px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low font-label text-label-lg transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">Discover</a>
+            <a href="#my-loans" class="shrink-0 px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low font-label text-label-lg transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">My Loans</a>
+            <a href="#messages" class="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low font-label text-label-lg transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg">Messages</span>
+              <span class="px-gutter-xs rounded-full bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">2</span>
+            </a>
+            <a href="#ai-tutor" class="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low font-label text-label-lg transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-label-lg text-light-primary dark:text-dark-primary" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-lg">AI Tutor</span>
+            </a>
+            <a href="#analytics" class="shrink-0 px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low font-label text-label-lg transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">Analytics</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-xs sm:gap-gutter-sm shrink-0">
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" aria-label="Share Resource" class="shrink-0 inline-flex items-center justify-center gap-gutter-sm w-10 h-10 sm:w-auto sm:h-auto sm:px-gutter-md sm:py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">upload_file</span>
+            <span class="hidden sm:inline font-label text-label-lg" data-design-text-token="label-lg">Share Resource</span>
+          </button>
+          <button id="theme-toggle-btn" type="button" onclick="toggleTheme()" aria-label="Switch to dark theme" class="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-light-outline dark:hover:border-dark-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary transition-colors duration-state-change ease-state-change"><span id="theme-toggle-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">dark_mode</span></button>
+          <button type="button" aria-label="Student profile Jordan A." class="flex items-center gap-gutter-xs sm:gap-gutter-sm p-gutter-xs sm:pl-gutter-xs sm:pr-gutter-sm sm:py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shrink-0">
+            <span class="w-7 h-7 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container inline-flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">JA</span>
+            <span class="hidden sm:inline font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Jordan A.</span>
+            <span class="hidden md:inline font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">4.9 ★</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-gutter-md sm:px-gutter-lg pt-gutter-lg pb-24 md:pb-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Header & Back Link -->
+      <div class="flex flex-col gap-gutter-sm">
+        <a href="#discover" class="inline-flex self-start items-center gap-gutter-xs font-label text-label-md text-light-primary dark:text-dark-primary hover:underline">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-md">Back to Catalog</span>
+        </a>
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">Share a Campus Resource</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">
+              Lend a physical textbook or handwritten notebook, or publish a digital PDF with custom access permissions.
+            </p>
+          </div>
+
+          <!-- Resource Type Tabs -->
+          <div role="tablist" aria-label="Resource type" class="self-start md:self-auto shrink-0 inline-flex p-gutter-xs rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+            <button type="button" role="tab" aria-selected="true" id="tab-physical" onclick="switchType(&#39;physical&#39;)" class="shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md" data-design-text-token="label-md">Physical Resource</button>
+            <button type="button" role="tab" aria-selected="false" id="tab-digital" onclick="switchType(&#39;digital&#39;)" class="shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md" data-design-text-token="label-md">Digital Resource</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHYSICAL RESOURCE FORM -->
+      <section id="panel-physical" class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-md sm:p-gutter-xl flex flex-col gap-gutter-lg">
+        <form onsubmit="publishPhysical(event)" class="flex flex-col gap-gutter-md">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Resource title</span>
+              <input type="text" required placeholder="e.g., Introduction to Algorithms (4th Ed.)" class="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Course code &amp; edition / format</span>
+              <input type="text" required placeholder="e.g., CS 301 · Hardcover or Bound Notebook" class="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+            </label>
+          </div>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Description &amp; pickup details</span>
+            <textarea rows="3" required placeholder="Describe annotations, missing pages if any, and preferred campus pickup spot..." class="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary"></textarea>
+          </label>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Category</span>
+              <select class="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+                <option>Physical Textbook</option>
+                <option>Handwritten Notes</option>
+                <option>Lab Manual</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Academic year</span>
+              <select class="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+                <option>1st Year</option>
+                <option>2nd Year</option>
+                <option selected>3rd Year</option>
+                <option>4th Year</option>
+                <option>Graduate</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Condition</span>
+              <select class="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+                <option>Excellent / Near-Mint</option>
+                <option>Good (Light notes)</option>
+                <option>Fair (Visible wear)</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Lending duration</span>
+              <select class="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+                <option>7 days</option>
+                <option selected>14 days</option>
+                <option>21 days</option>
+              </select>
+            </label>
+          </div>
+
+          <!-- BOOK COVER CAPTURE & UPLOAD (OPTIONAL) -->
+          <div id="book-cover-section" class="pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-start justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Book Cover Photo</span>
+                  <span class="px-gutter-sm py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">Optional</span>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">
+                  Add a front-cover photo so borrowers can verify the edition and condition. Supports JPG, JPEG, PNG, and WEBP up to 10 MB.
+                </p>
+              </div>
+
+              <!-- Cover State Preview Bar -->
+              <div class="flex flex-wrap items-center gap-gutter-xs p-gutter-xs rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+                <span class="px-gutter-xs font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">Cover view:</span>
+                <button type="button" onclick="setCoverView(&#39;empty&#39;)" class="cover-demo-btn px-gutter-xs py-1 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Methods</button>
+                <button type="button" onclick="openCameraCapture()" class="cover-demo-btn px-gutter-xs py-1 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Camera</button>
+                <button type="button" onclick="openCoverScanner()" class="cover-demo-btn px-gutter-xs py-1 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Scanner</button>
+                <button type="button" onclick="showSamplePreview(&#39;upload&#39;)" class="cover-demo-btn px-gutter-xs py-1 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Preview</button>
+                <button type="button" onclick="showCoverError(&#39;Unsupported file format (cover_animated.gif). Please upload a JPG, JPEG, PNG, or WEBP image under 10 MB.&#39;)" class="cover-demo-btn px-gutter-xs py-1 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Invalid File</button>
+              </div>
+            </div>
+
+            <!-- Inline Validation Error -->
+            <div id="cover-error-banner" role="alert" class="hidden p-gutter-sm rounded-md bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container border border-light-error dark:border-dark-error flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">error</span>
+                <span id="cover-error-text" class="font-body text-body-sm" data-design-text-token="body-sm">Invalid image format or file exceeds 10 MB.</span>
+              </div>
+              <button type="button" onclick="hideCoverError()" aria-label="Dismiss error" class="p-1 rounded hover:bg-light-surface/20 dark:hover:bg-dark-surface/20">
+                <span class="material-symbols-outlined text-label-lg" aria-hidden="true">close</span>
+              </button>
+            </div>
+
+            <!-- 3 Capture / Upload Methods -->
+            <div id="cover-methods-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+              <button type="button" onclick="openCameraCapture()" class="p-gutter-md rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low hover:border-light-primary dark:hover:border-dark-primary flex flex-col items-center text-center gap-gutter-xs transition-colors duration-state-change ease-state-change">
+                <span class="w-10 h-10 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container inline-flex items-center justify-center">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_camera</span>
+                </span>
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Take a Photo</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Open device camera to snap the cover</span>
+              </button>
+
+              <button type="button" onclick="openCoverScanner()" class="p-gutter-md rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low hover:border-light-primary dark:hover:border-dark-primary flex flex-col items-center text-center gap-gutter-xs transition-colors duration-state-change ease-state-change">
+                <span class="w-10 h-10 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container inline-flex items-center justify-center">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">document_scanner</span>
+                </span>
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Scan Book Cover</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Auto-detect edges &amp; correct perspective</span>
+              </button>
+
+              <label for="cover-file-input" class="cursor-pointer p-gutter-md rounded-md border border-dashed border-light-outline dark:border-dark-outline bg-light-surface-container-low dark:bg-dark-surface-container-low hover:border-light-primary dark:hover:border-dark-primary flex flex-col items-center text-center gap-gutter-xs transition-colors duration-state-change ease-state-change">
+                <span class="w-10 h-10 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface inline-flex items-center justify-center">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_photo_alternate</span>
+                </span>
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Upload from Device</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">JPG, JPEG, PNG, or WEBP</span>
+                <input id="cover-file-input" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" onchange="handleCoverFileSelect(event)" class="hidden">
+              </label>
+            </div>
+
+            <!-- METHOD 1: TAKE A PHOTO (CAMERA VIEWFINDER) -->
+            <div id="cover-camera-panel" class="hidden p-gutter-md rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="w-2.5 h-2.5 rounded-full bg-success inline-block" aria-hidden="true"></span>
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Device Camera · Front Cover Capture</span>
+                </div>
+                <button type="button" onclick="setCoverView(&#39;empty&#39;)" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface" data-design-text-token="label-sm">Cancel</button>
+              </div>
+              <div class="relative mx-auto w-full max-w-xs aspect-[3/4] rounded-md overflow-hidden border border-light-outline dark:border-dark-outline bg-dark-surface flex items-center justify-center">
+                <video id="camera-video" autoplay playsinline muted class="hidden w-full h-full object-cover"></video>
+                <img id="camera-fallback-img" src="https://lh3.googleusercontent.com/aida/ALJJyrCul5qz0W90JqQ69tEqfmN7PoOGY8oRWXJECc2No0oydZJBjNcyIyvz5sF3RQaJV90KhQJCKaL1pPPbYHvD9dLejqljtTXHEXJ07YcgTfzmnBOmXO_js6gWXA0lsa0-7q0m6jm4mrWArpoVi0dVC5cPtHUvtg77cMqwAQ87uqezxHCk8buPYUnlBBuNR3POVXDNsiEwyCgDBIYRMLSK2ZaCPCO5mv5wh-Wb1NzKPKHb69GDzIzTZq1ckcnFw2jH_Q" alt="Camera viewfinder preview of book cover" class="w-full h-full object-cover opacity-95">
+                <div class="pointer-events-none absolute inset-4 border border-dashed border-dark-on-surface/70 rounded"></div>
+                <span class="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-gutter-sm py-0.5 rounded-full bg-dark-surface/80 text-dark-on-surface font-mono text-mono-sm whitespace-nowrap" data-design-text-token="mono-sm">Center front cover in frame</span>
+              </div>
+              <div class="flex flex-wrap items-center justify-center gap-gutter-sm">
+                <button type="button" onclick="captureCameraPhoto()" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container font-label text-label-md" data-design-text-token="label-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">camera</span>
+                  Capture Photo
+                </button>
+              </div>
+            </div>
+
+            <!-- METHOD 2: SCAN BOOK COVER (BOUNDARY DETECTION + PERSPECTIVE CORRECTION) -->
+            <div id="cover-scan-panel" class="hidden p-gutter-md rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low flex-col gap-gutter-md">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="material-symbols-outlined text-title-md text-light-primary dark:text-dark-primary" aria-hidden="true">document_scanner</span>
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Smart Cover Scanner</span>
+                  <span class="px-gutter-xs py-0.5 rounded-full bg-success-container text-on-success-container font-mono text-mono-sm" data-design-text-token="mono-sm">Boundaries detected</span>
+                </div>
+                <button type="button" onclick="setCoverView(&#39;empty&#39;)" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface" data-design-text-token="label-sm">Cancel</button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md items-center">
+                <!-- Live Scan Frame with Detected Boundary Corners -->
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">Camera preview · Edge detection</span>
+                  <div class="relative w-full max-w-[220px] aspect-[3/4] rounded-md overflow-hidden border border-light-outline dark:border-dark-outline bg-dark-surface mx-auto sm:mx-0">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrCul5qz0W90JqQ69tEqfmN7PoOGY8oRWXJECc2No0oydZJBjNcyIyvz5sF3RQaJV90KhQJCKaL1pPPbYHvD9dLejqljtTXHEXJ07YcgTfzmnBOmXO_js6gWXA0lsa0-7q0m6jm4mrWArpoVi0dVC5cPtHUvtg77cMqwAQ87uqezxHCk8buPYUnlBBuNR3POVXDNsiEwyCgDBIYRMLSK2ZaCPCO5mv5wh-Wb1NzKPKHb69GDzIzTZq1ckcnFw2jH_Q" alt="Book cover inside scanner boundary frame" class="w-full h-full object-cover -rotate-2 scale-95">
+                    <!-- Detected 4-corner boundary overlay -->
+                    <div class="pointer-events-none absolute inset-3 border-2 border-light-primary dark:border-dark-primary rounded-sm bg-light-primary/10">
+                      <span class="absolute -top-1 -left-1 w-3 h-3 bg-light-primary dark:bg-dark-primary rounded-full"></span>
+                      <span class="absolute -top-1 -right-1 w-3 h-3 bg-light-primary dark:bg-dark-primary rounded-full"></span>
+                      <span class="absolute -bottom-1 -left-1 w-3 h-3 bg-light-primary dark:bg-dark-primary rounded-full"></span>
+                      <span class="absolute -bottom-1 -right-1 w-3 h-3 bg-light-primary dark:bg-dark-primary rounded-full"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Scan Controls & Auto-Correction Review -->
+                <div class="flex flex-col gap-gutter-sm">
+                  <label class="inline-flex items-center gap-gutter-sm cursor-pointer">
+                    <input id="scan-autocorrect-toggle" type="checkbox" checked class="rounded-sm border-light-outline dark:border-dark-outline text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+                    <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Auto-crop &amp; perspective correction</span>
+                  </label>
+                  <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">
+                    Automatically flattens angled shots and trims desk background around the detected book cover edges.
+                  </p>
+                  <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+                    <button type="button" onclick="completeBookScan()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container font-label text-label-md" data-design-text-token="label-md">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">crop</span>
+                      Capture &amp; Crop Scan
+                    </button>
+                    <button type="button" onclick="openCoverScanner()" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface font-label text-label-md" data-design-text-token="label-md">Retake Scan</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- COVER PREVIEW & CONFIRMATION PANEL -->
+            <div id="cover-preview-panel" class="hidden p-gutter-md rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low flex-col sm:flex-row items-start sm:items-center gap-gutter-md">
+              <div class="w-24 aspect-[3/4] rounded overflow-hidden border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container shrink-0">
+                <img id="cover-preview-img" src="https://lh3.googleusercontent.com/aida/ALJJyrCul5qz0W90JqQ69tEqfmN7PoOGY8oRWXJECc2No0oydZJBjNcyIyvz5sF3RQaJV90KhQJCKaL1pPPbYHvD9dLejqljtTXHEXJ07YcgTfzmnBOmXO_js6gWXA0lsa0-7q0m6jm4mrWArpoVi0dVC5cPtHUvtg77cMqwAQ87uqezxHCk8buPYUnlBBuNR3POVXDNsiEwyCgDBIYRMLSK2ZaCPCO5mv5wh-Wb1NzKPKHb69GDzIzTZq1ckcnFw2jH_Q" alt="Selected book front cover preview" class="w-full h-full object-cover">
+              </div>
+              <div class="flex-1 flex flex-col gap-gutter-xs min-w-0">
+                <div class="flex flex-wrap items-center gap-gutter-xs">
+                  <span id="cover-confirm-badge" class="px-gutter-sm py-0.5 rounded-full bg-warning-container text-on-warning-container font-mono text-mono-sm" data-design-text-token="mono-sm">Review &amp; Confirm</span>
+                  <span id="cover-source-tag" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">Uploaded · 1.4 MB</span>
+                </div>
+                <span id="cover-filename-label" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate" data-design-text-token="label-md">book_cover_algorithms.jpg</span>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">
+                  This cover photo will appear on Resource Discovery cards and the Resource Detail page.
+                </p>
+                <div class="flex flex-wrap items-center gap-gutter-xs pt-gutter-xs">
+                  <button id="cover-confirm-btn" type="button" onclick="confirmBookCover()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container font-label text-label-sm" data-design-text-token="label-sm">
+                    <span class="material-symbols-outlined text-label-lg" aria-hidden="true">check_circle</span>
+                    Confirm Cover
+                  </button>
+                  <button type="button" onclick="retakeBookCover()" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface font-label text-label-sm" data-design-text-token="label-sm">Retake</button>
+                  <button type="button" onclick="document.getElementById(&#39;cover-file-input&#39;).click()" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface font-label text-label-sm" data-design-text-token="label-sm">Change Image</button>
+                  <button type="button" onclick="removeBookCover()" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-error dark:text-dark-error font-label text-label-sm" data-design-text-token="label-sm">Remove Image</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+            <label class="inline-flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" checked class="rounded-sm border-light-outline dark:border-dark-outline text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+              <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Available for borrowing immediately</span>
+            </label>
+            <button type="submit" class="w-full sm:w-auto px-gutter-lg py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container font-label text-label-lg" data-design-text-token="label-lg">Publish Resource</button>
+          </div>
+        </form>
+
+        <div id="physical-success" class="hidden p-gutter-md rounded-md bg-success-container text-on-success-container flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+          <span id="physical-success-text" class="font-label text-label-md" data-design-text-token="label-md">Physical resource published to the campus catalog!</span>
+        </div>
+      </section>
+
+      <!-- DIGITAL RESOURCE FORM -->
+      <section id="panel-digital" class="hidden bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-md sm:p-gutter-xl flex-col gap-gutter-lg">
+        <!-- Upload State Preview Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm p-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+          <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">Upload state preview:</span>
+          <div class="flex flex-wrap items-center gap-gutter-xs">
+            <button type="button" onclick="setUploadState(&#39;progress&#39;)" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm" data-design-text-token="label-sm">Uploading (68%)</button>
+            <button type="button" onclick="setUploadState(&#39;ready&#39;)" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm" data-design-text-token="label-sm">Ready</button>
+            <button type="button" onclick="setUploadState(&#39;error&#39;)" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm" data-design-text-token="label-sm">Upload Failure</button>
+          </div>
+        </div>
+
+        <form onsubmit="publishDigital(event)" class="flex flex-col gap-gutter-md">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Document title</span>
+              <input type="text" required placeholder="e.g., CS 410 Concurrency &amp; Locks Study Guide" class="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Category</span>
+                <select class="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+                  <option>Study Notes (PDF)</option>
+                  <option>Research Article</option>
+                  <option>Digital Textbook</option>
+                </select>
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Academic year</span>
+                <select class="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+                  <option>1st Year</option>
+                  <option>2nd Year</option>
+                  <option>3rd Year</option>
+                  <option selected>4th Year</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Description</span>
+            <textarea rows="2" required placeholder="Summarize topics covered, course code, and exam relevance..." class="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary"></textarea>
+          </label>
+
+          <!-- Drag-and-Drop PDF Upload Zone -->
+          <div class="p-gutter-lg rounded-md border border-dashed border-light-outline dark:border-dark-outline bg-light-surface-container-low dark:bg-dark-surface-container-low flex flex-col items-center text-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-headline-md text-light-primary dark:text-dark-primary" aria-hidden="true">cloud_upload</span>
+            <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Drag and drop your PDF or document here</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">PDF, DOCX, or Markdown up to 25 MB</span>
+            <label class="cursor-pointer px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-outline dark:hover:border-dark-outline font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+              <span data-design-text-token="label-md">Browse Files</span>
+              <input type="file" accept=".pdf,.docx,.md" class="hidden">
+            </label>
+          </div>
+
+          <!-- File Progress / Status Box -->
+          <div id="upload-status-box" class="p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <span id="upload-filename" class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface break-all" data-design-text-token="mono-md">CS410_Concurrency_Guide.pdf · 6.8 MB</span>
+              <span id="upload-badge" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary tabular-nums" data-design-text-token="mono-sm">Uploading 68%</span>
+            </div>
+            <div id="upload-bar-track" class="w-full h-2 rounded-full bg-light-surface-container dark:bg-dark-surface-container">
+              <div id="upload-bar-fill" class="h-2 rounded-full bg-light-primary dark:bg-dark-primary" style="width: 68%;"></div>
+            </div>
+          </div>
+
+          <!-- Digital Access Permission -->
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Digital access permission</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+              <label class="p-gutter-md rounded-md border border-light-primary dark:border-dark-primary bg-light-surface-container-low dark:bg-dark-surface-container-low flex items-start gap-gutter-sm cursor-pointer">
+                <input type="radio" name="digital-perm" value="downloadable" checked class="mt-1 text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+                <div class="flex flex-col">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Downloadable</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Verified students can download and use with AI Tutor.</span>
+                </div>
+              </label>
+              <label class="p-gutter-md rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest flex items-start gap-gutter-sm cursor-pointer">
+                <input type="radio" name="digital-perm" value="view-only" class="mt-1 text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+                <div class="flex flex-col">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">View-only</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Read in-browser only; file download is disabled.</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-gutter-sm pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+            <button type="button" class="flex-1 sm:flex-initial px-gutter-md py-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low font-label text-label-lg" data-design-text-token="label-lg">Preview</button>
+            <button type="submit" class="flex-1 sm:flex-initial px-gutter-lg py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container font-label text-label-lg" data-design-text-token="label-lg">Publish Resource</button>
+          </div>
+        </form>
+
+        <div id="digital-success" class="hidden p-gutter-md rounded-md bg-success-container text-on-success-container flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+          <span class="font-label text-label-md" data-design-text-token="label-md">Digital resource published and indexed for campus discovery!</span>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Mobile Bottom Navigation (Student) -->
+    <nav aria-label="Mobile primary" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-t border-light-outline-variant dark:border-dark-outline-variant px-gutter-xs py-gutter-xs grid grid-cols-5 gap-gutter-xs">
+      <a href="#discover" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">explore</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Discover</span>
+      </a>
+      <a href="#my-loans" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">book</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">My Loans</span>
+      </a>
+      <a href="#messages" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface relative">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">chat_bubble_outline</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Messages</span>
+      </a>
+      <a href="#ai-tutor" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">AI Tutor</span>
+      </a>
+      <a href="#analytics" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">bar_chart</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Analytics</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script data-stitch-original-script="4d651e5769d08e32===../../images/book_cover_algorithms.jpg|||4d651e5769d08e32===../../images/book_cover_algorithms.jpg|||4d651e5769d08e32===../../images/book_cover_algorithms.jpg">
+    function switchType(type) {
+      const isPhysical = type === 'physical';
+      document.getElementById('panel-physical').classList.toggle('hidden', !isPhysical);
+      document.getElementById('panel-physical').classList.toggle('flex', isPhysical);
+      document.getElementById('panel-digital').classList.toggle('hidden', isPhysical);
+      document.getElementById('panel-digital').classList.toggle('flex', !isPhysical);
+
+      const tabP = document.getElementById('tab-physical');
+      const tabD = document.getElementById('tab-digital');
+      tabP.className = isPhysical
+        ? 'shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md'
+        : 'shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md';
+      tabD.className = !isPhysical
+        ? 'shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md'
+        : 'shrink-0 whitespace-nowrap px-gutter-md py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md';
+    }
+
+    function setUploadState(state) {
+      const box = document.getElementById('upload-status-box');
+      const badge = document.getElementById('upload-badge');
+      const fill = document.getElementById('upload-bar-fill');
+      const name = document.getElementById('upload-filename');
+
+      if (state === 'progress') {
+        box.className = 'p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs';
+        name.textContent = 'CS410_Concurrency_Guide.pdf · 6.8 MB';
+        badge.textContent = 'Uploading 68%';
+        badge.className = 'font-mono text-mono-sm text-light-primary dark:text-dark-primary tabular-nums';
+        fill.style.width = '68%';
+        fill.className = 'h-2 rounded-full bg-light-primary dark:bg-dark-primary';
+      } else if (state === 'ready') {
+        box.className = 'p-gutter-md rounded-md bg-success-container text-on-success-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs';
+        name.textContent = 'CS410_Concurrency_Guide.pdf · 6.8 MB';
+        badge.textContent = 'Upload Complete ✓';
+        badge.className = 'font-mono text-mono-sm text-on-success-container';
+        fill.style.width = '100%';
+        fill.className = 'h-2 rounded-full bg-success';
+      } else {
+        box.className = 'p-gutter-md rounded-md bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container border border-light-error dark:border-dark-error flex flex-col gap-gutter-xs';
+        name.textContent = 'Large_Textbook_Scan.pdf · 31.4 MB';
+        badge.textContent = 'Failed: Exceeds 25 MB limit';
+        badge.className = 'font-mono text-mono-sm text-light-error dark:text-dark-error';
+        fill.style.width = '100%';
+        fill.className = 'h-2 rounded-full bg-light-error dark:bg-dark-error';
+      }
+    }
+
+    let activeCoverSource = null; // 'camera' | 'scan' | 'upload' | null
+    let coverConfirmed = false;
+    let cameraStream = null;
+
+    function stopCameraStream() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach((t) => t.stop());
+        cameraStream = null;
+      }
+      const video = document.getElementById('camera-video');
+      const fallback = document.getElementById('camera-fallback-img');
+      if (video) {
+        video.srcObject = null;
+        video.classList.add('hidden');
+      }
+      if (fallback) fallback.classList.remove('hidden');
+    }
+
+    function setCoverView(view) {
+      if (view !== 'camera') stopCameraStream();
+      const methods = document.getElementById('cover-methods-grid');
+      const camera = document.getElementById('cover-camera-panel');
+      const scan = document.getElementById('cover-scan-panel');
+      const preview = document.getElementById('cover-preview-panel');
+
+      methods.classList.toggle('hidden', view !== 'empty');
+      methods.classList.toggle('grid', view === 'empty');
+      camera.classList.toggle('hidden', view !== 'camera');
+      camera.classList.toggle('flex', view === 'camera');
+      scan.classList.toggle('hidden', view !== 'scan');
+      scan.classList.toggle('flex', view === 'scan');
+      preview.classList.toggle('hidden', view !== 'preview');
+      preview.classList.toggle('flex', view === 'preview');
+    }
+
+    function showCoverError(msg) {
+      const banner = document.getElementById('cover-error-banner');
+      document.getElementById('cover-error-text').textContent = msg;
+      banner.classList.remove('hidden');
+    }
+
+    function hideCoverError() {
+      document.getElementById('cover-error-banner').classList.add('hidden');
+    }
+
+    async function openCameraCapture() {
+      hideCoverError();
+      setCoverView('camera');
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+          const video = document.getElementById('camera-video');
+          const fallback = document.getElementById('camera-fallback-img');
+          video.srcObject = cameraStream;
+          video.classList.remove('hidden');
+          fallback.classList.add('hidden');
+        } catch (err) {
+          // Keep clean fallback viewfinder when camera permission is unavailable
+        }
+      }
+    }
+
+    function captureCameraPhoto() {
+      const video = document.getElementById('camera-video');
+      const previewImg = document.getElementById('cover-preview-img');
+      if (cameraStream && video && !video.classList.contains('hidden') && video.videoWidth > 0) {
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        previewImg.src = canvas.toDataURL('image/jpeg', 0.9);
+      } else {
+        previewImg.src = 'https://lh3.googleusercontent.com/aida/ALJJyrCul5qz0W90JqQ69tEqfmN7PoOGY8oRWXJECc2No0oydZJBjNcyIyvz5sF3RQaJV90KhQJCKaL1pPPbYHvD9dLejqljtTXHEXJ07YcgTfzmnBOmXO_js6gWXA0lsa0-7q0m6jm4mrWArpoVi0dVC5cPtHUvtg77cMqwAQ87uqezxHCk8buPYUnlBBuNR3POVXDNsiEwyCgDBIYRMLSK2ZaCPCO5mv5wh-Wb1NzKPKHb69GDzIzTZq1ckcnFw2jH_Q';
+      }
+      activeCoverSource = 'camera';
+      coverConfirmed = false;
+      updateCoverPreviewMeta('captured_book_cover.jpg', 'Camera Photo · 1.2 MB');
+      setCoverView('preview');
+    }
+
+    function openCoverScanner() {
+      hideCoverError();
+      setCoverView('scan');
+    }
+
+    function completeBookScan() {
+      const autoCorrect = document.getElementById('scan-autocorrect-toggle').checked;
+      document.getElementById('cover-preview-img').src = 'https://lh3.googleusercontent.com/aida/ALJJyrCul5qz0W90JqQ69tEqfmN7PoOGY8oRWXJECc2No0oydZJBjNcyIyvz5sF3RQaJV90KhQJCKaL1pPPbYHvD9dLejqljtTXHEXJ07YcgTfzmnBOmXO_js6gWXA0lsa0-7q0m6jm4mrWArpoVi0dVC5cPtHUvtg77cMqwAQ87uqezxHCk8buPYUnlBBuNR3POVXDNsiEwyCgDBIYRMLSK2ZaCPCO5mv5wh-Wb1NzKPKHb69GDzIzTZq1ckcnFw2jH_Q';
+      activeCoverSource = 'scan';
+      coverConfirmed = false;
+      updateCoverPreviewMeta(
+        'scanned_book_cover.jpg',
+        autoCorrect ? 'Scanned & Auto-Cropped · 1.4 MB' : 'Scanned (Original Frame) · 1.6 MB'
+      );
+      setCoverView('preview');
+    }
+
+    function handleCoverFileSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      hideCoverError();
+
+      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+      const extValid = /\.(jpe?g|png|webp)$/i.test(file.name);
+      if (!allowedTypes.includes(file.type) && !extValid) {
+        showCoverError(`Unsupported file format (${file.name}). Please select a JPG, JPEG, PNG, or WEBP image.`);
+        event.target.value = '';
+        return;
+      }
+
+      const maxBytes = 10 * 1024 * 1024;
+      if (file.size > maxBytes) {
+        const mb = (file.size / (1024 * 1024)).toFixed(1);
+        showCoverError(`File "${file.name}" (${mb} MB) exceeds the 10 MB limit. Please choose a smaller image.`);
+        event.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById('cover-preview-img').src = e.target.result;
+        activeCoverSource = 'upload';
+        coverConfirmed = false;
+        const sizeStr = file.size >= 1024 * 1024
+          ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
+          : `${Math.max(1, Math.round(file.size / 1024))} KB`;
+        updateCoverPreviewMeta(file.name, `Uploaded · ${sizeStr}`);
+        setCoverView('preview');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function showSamplePreview(source) {
+      hideCoverError();
+      document.getElementById('cover-preview-img').src = 'https://lh3.googleusercontent.com/aida/ALJJyrCul5qz0W90JqQ69tEqfmN7PoOGY8oRWXJECc2No0oydZJBjNcyIyvz5sF3RQaJV90KhQJCKaL1pPPbYHvD9dLejqljtTXHEXJ07YcgTfzmnBOmXO_js6gWXA0lsa0-7q0m6jm4mrWArpoVi0dVC5cPtHUvtg77cMqwAQ87uqezxHCk8buPYUnlBBuNR3POVXDNsiEwyCgDBIYRMLSK2ZaCPCO5mv5wh-Wb1NzKPKHb69GDzIzTZq1ckcnFw2jH_Q';
+      activeCoverSource = source || 'upload';
+      coverConfirmed = false;
+      updateCoverPreviewMeta('book_cover_algorithms.jpg', 'Uploaded · 1.4 MB');
+      setCoverView('preview');
+    }
+
+    function updateCoverPreviewMeta(filename, sourceTag) {
+      document.getElementById('cover-filename-label').textContent = filename;
+      document.getElementById('cover-source-tag').textContent = sourceTag;
+      const badge = document.getElementById('cover-confirm-badge');
+      const btn = document.getElementById('cover-confirm-btn');
+      badge.textContent = 'Review & Confirm';
+      badge.className = 'px-gutter-sm py-0.5 rounded-full bg-warning-container text-on-warning-container font-mono text-mono-sm';
+      btn.innerHTML = '<span class="material-symbols-outlined text-label-lg" aria-hidden="true">check_circle</span> Confirm Cover';
+      btn.className = 'inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container font-label text-label-sm';
+    }
+
+    function confirmBookCover() {
+      coverConfirmed = true;
+      const badge = document.getElementById('cover-confirm-badge');
+      const btn = document.getElementById('cover-confirm-btn');
+      badge.textContent = 'Confirmed ✓';
+      badge.className = 'px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-mono text-mono-sm';
+      btn.innerHTML = '<span class="material-symbols-outlined text-label-lg" aria-hidden="true">verified</span> Cover Confirmed';
+      btn.className = 'inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-success-container text-on-success-container font-label text-label-sm';
+    }
+
+    function retakeBookCover() {
+      if (activeCoverSource === 'scan') {
+        openCoverScanner();
+      } else if (activeCoverSource === 'camera') {
+        openCameraCapture();
+      } else {
+        setCoverView('empty');
+      }
+    }
+
+    function removeBookCover() {
+      activeCoverSource = null;
+      coverConfirmed = false;
+      const input = document.getElementById('cover-file-input');
+      if (input) input.value = '';
+      hideCoverError();
+      setCoverView('empty');
+    }
+
+    function publishPhysical(e) {
+      e.preventDefault();
+      const previewVisible = !document.getElementById('cover-preview-panel').classList.contains('hidden');
+      if (previewVisible && !coverConfirmed) {
+        confirmBookCover();
+      }
+      const successText = document.getElementById('physical-success-text');
+      successText.textContent = coverConfirmed
+        ? 'Physical resource published with verified front-cover photo!'
+        : 'Physical resource published to the campus catalog!';
+      document.getElementById('physical-success').classList.remove('hidden');
+    }
+
+    function publishDigital(e) {
+      e.preventDefault();
+      document.getElementById('digital-success').classList.remove('hidden');
+    }
+  </script>
+
+  <script>
+    (function initTheme() {
+      const saved = localStorage.getItem("accesshub-theme");
+      if (saved === "dark") {
+        document.documentElement.classList.add("dark");
+      }
+      const icon = document.getElementById("theme-toggle-icon");
+      const btn = document.getElementById("theme-toggle-btn");
+      const isDark = document.documentElement.classList.contains("dark");
+      if (icon) icon.textContent = isDark ? "light_mode" : "dark_mode";
+      if (btn) btn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+    })();
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem("accesshub-theme", isDark ? "dark" : "light");
+      const icon = document.getElementById("theme-toggle-icon");
+      const btn = document.getElementById("theme-toggle-btn");
+      if (icon) icon.textContent = isDark ? "light_mode" : "dark_mode";
+      if (btn) btn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+    }
+  </script>
+
+
+</body></html>

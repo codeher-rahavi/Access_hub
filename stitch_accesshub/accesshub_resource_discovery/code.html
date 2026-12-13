@@ -1,0 +1,962 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AccessHub — Resource Discovery</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#157347',
+        'on-success': '#FFFFFF',
+        'success-container': '#D1FAE5',
+        'on-success-container': '#065F46',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#004349',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F5C63',
+        'light-on-primary-container': '#CAF9FF',
+        'light-secondary': '#A23E18',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDBCF',
+        'light-on-secondary-container': '#6F2000',
+        'light-tertiary': '#5C310E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDCC6',
+        'light-on-tertiary-container': '#4E2504',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FAFA',
+        'light-on-background': '#191C1D',
+        'light-surface': '#F8FAFA',
+        'light-surface-dim': '#D8DADA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F4F4',
+        'light-surface-container': '#ECEEEE',
+        'light-surface-container-high': '#E6E8E8',
+        'light-surface-container-highest': '#E1E3E3',
+        'light-on-surface': '#191C1D',
+        'light-surface-variant': '#DBE4E5',
+        'light-on-surface-variant': '#3F484A',
+        'light-outline': '#6F797A',
+        'light-outline-variant': '#BFC8C9',
+        'light-inverse-surface': '#2E3131',
+        'light-inverse-on-surface': '#EFF1F1',
+        'light-inverse-primary': '#90D1D9',
+        'dark-primary': '#90D1D9',
+        'dark-on-primary': '#00363B',
+        'dark-primary-container': '#0F5C63',
+        'dark-on-primary-container': '#CAF9FF',
+        'dark-secondary': '#FFB59C',
+        'dark-on-secondary': '#5C1900',
+        'dark-secondary-container': '#852A03',
+        'dark-on-secondary-container': '#FFDBCF',
+        'dark-tertiary': '#FCB88B',
+        'dark-on-tertiary': '#4E2504',
+        'dark-tertiary-container': '#784723',
+        'dark-on-tertiary-container': '#FFDCC6',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111414',
+        'dark-on-background': '#E1E3E3',
+        'dark-surface': '#111414',
+        'dark-surface-dim': '#111414',
+        'dark-surface-bright': '#363A3A',
+        'dark-surface-container-lowest': '#0B0F0F',
+        'dark-surface-container-low': '#191C1D',
+        'dark-surface-container': '#1D2021',
+        'dark-surface-container-high': '#272B2B',
+        'dark-surface-container-highest': '#323536',
+        'dark-on-surface': '#E1E3E3',
+        'dark-surface-variant': '#3F484A',
+        'dark-on-surface-variant': '#BFC8C9',
+        'dark-outline': '#899294',
+        'dark-outline-variant': '#3F484A',
+        'dark-inverse-surface': '#E1E3E3',
+        'dark-inverse-on-surface': '#2E3131',
+        'dark-inverse-primary': '#21676F',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-light-surface dark:bg-dark-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top App Shell Header -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg h-16 flex items-center justify-between gap-gutter-sm sm:gap-gutter-lg">
+        <!-- Brand & Institutional Verification -->
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <a href="#discover" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary rounded">
+            <span class="w-9 h-9 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">school</span>
+            </span>
+            <div class="flex flex-col min-w-0">
+              <span class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface leading-none" data-design-text-token="title-lg">AccessHub</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate" data-design-text-token="mono-sm">westfield.edu · Verified</span>
+            </div>
+          </a>
+
+          <!-- Primary Navigation -->
+          <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-xs ml-gutter-md">
+            <a href="#discover" aria-current="page" class="shrink-0 px-gutter-sm py-gutter-sm rounded bg-light-surface-container dark:bg-dark-surface-container text-light-primary dark:text-dark-primary font-label text-label-lg" data-design-text-token="label-lg">Discover</a>
+            <a href="#my-loans" class="shrink-0 px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low font-label text-label-lg transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">My Loans</a>
+            <a href="#messages" class="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low font-label text-label-lg transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg">Messages</span>
+              <span class="px-gutter-xs rounded-full bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">2</span>
+            </a>
+            <a href="#ai-tutor" class="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low font-label text-label-lg transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-label-lg text-light-primary dark:text-dark-primary" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-lg">AI Tutor</span>
+            </a>
+            <a href="#analytics" class="shrink-0 px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low font-label text-label-lg transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">Analytics</a>
+          </nav>
+        </div>
+
+        <!-- Global Actions -->
+        <div class="flex items-center gap-gutter-xs sm:gap-gutter-sm shrink-0">
+          <!-- COMPONENT: button-with-icon -->
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" aria-label="Share Resource" class="shrink-0 inline-flex items-center justify-center gap-gutter-sm w-10 h-10 sm:w-auto sm:h-auto sm:px-gutter-md sm:py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">upload_file</span>
+            <span class="hidden sm:inline font-label text-label-lg" data-design-text-token="label-lg">Share Resource</span>
+          </button>
+
+          <!-- Return-date reminder bell & Notifications Popover -->
+          <div class="relative">
+            <button id="notifications-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" onclick="toggleNotifications()" aria-expanded="false" aria-controls="notifications-popover" aria-label="Notifications and return reminders (2 unread)" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-light-outline dark:hover:border-dark-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+              <span id="notifications-unread-dot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-light-secondary dark:bg-dark-secondary" aria-hidden="true"></span>
+            </button>
+
+            <div id="notifications-popover" role="region" aria-label="Notifications" class="hidden absolute right-0 mt-gutter-sm w-[calc(100vw-2rem)] max-w-sm sm:w-96 z-40 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg shadow-lg overflow-hidden">
+              <div class="px-gutter-md py-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Notifications</span>
+                  <span id="notifications-unread-badge" class="px-gutter-xs rounded-full bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">2 unread</span>
+                </div>
+                <div class="flex items-center gap-gutter-sm">
+                  <button type="button" onclick="markAllNotificationsRead()" class="font-label text-label-sm text-light-primary dark:text-dark-primary hover:underline" data-design-text-token="label-sm">Mark all read</button>
+                  <button type="button" id="toggle-empty-notif-btn" onclick="toggleEmptyNotifications()" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface" data-design-text-token="mono-sm">Empty</button>
+                </div>
+              </div>
+
+              <!-- Unread / Active Notifications List -->
+              <ul id="notifications-list" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant max-h-72 overflow-y-auto">
+                <li class="notif-item p-gutter-md bg-light-surface-container-low dark:bg-dark-surface-container-low flex items-start gap-gutter-sm">
+                  <span class="notif-dot mt-1.5 w-2 h-2 rounded-full bg-light-primary dark:bg-dark-primary shrink-0" aria-hidden="true"></span>
+                  <div class="flex flex-col gap-gutter-xs flex-1">
+                    <div class="flex items-center justify-between gap-gutter-xs">
+                      <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Return Reminder · Stats 202</span>
+                      <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">2h ago</span>
+                    </div>
+                    <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">Physical textbook due back to Elena Rostova on Dec 10.</p>
+                  </div>
+                </li>
+                <li class="notif-item p-gutter-md bg-light-surface-container-low dark:bg-dark-surface-container-low flex items-start gap-gutter-sm">
+                  <span class="notif-dot mt-1.5 w-2 h-2 rounded-full bg-light-primary dark:bg-dark-primary shrink-0" aria-hidden="true"></span>
+                  <div class="flex flex-col gap-gutter-xs flex-1">
+                    <div class="flex items-center justify-between gap-gutter-xs">
+                      <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Handover Message · CLRS</span>
+                      <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">5h ago</span>
+                    </div>
+                    <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">Maya Krishnan confirmed Engineering Quad at 1:10 PM.</p>
+                  </div>
+                </li>
+              </ul>
+
+              <!-- Empty Notifications State -->
+              <div id="notifications-empty" class="hidden p-gutter-xl flex-col items-center text-center gap-gutter-sm">
+                <span class="w-10 h-10 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant inline-flex items-center justify-center">
+                  <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications_off</span>
+                </span>
+                <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">No notifications yet</span>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                  You&#39;re all caught up on return reminders and borrow updates.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Student Profile Pill -->
+          <button id="theme-toggle-btn" type="button" onclick="toggleTheme()" aria-label="Switch to dark theme" class="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-light-outline dark:hover:border-dark-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary transition-colors duration-state-change ease-state-change"><span id="theme-toggle-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">dark_mode</span></button>
+          <button type="button" aria-label="Student profile Jordan A." class="flex items-center gap-gutter-xs sm:gap-gutter-sm p-gutter-xs sm:pl-gutter-xs sm:pr-gutter-sm sm:py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-outline dark:hover:border-dark-outline transition-colors duration-state-change ease-state-change shrink-0">
+            <span class="w-7 h-7 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container inline-flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">JA</span>
+            <span class="hidden sm:inline font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Jordan A.</span>
+            <span class="hidden md:inline font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">4.9 ★</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg pt-gutter-lg pb-24 flex flex-col gap-gutter-lg">
+
+      <!-- Page Masthead & Search -->
+      <section class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-xl p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex flex-col md:flex-row md:items-start justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs max-w-2xl">
+            <div class="inline-flex items-center gap-gutter-xs self-start px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container/35 dark:bg-dark-primary-container/40 text-light-primary dark:text-dark-primary font-mono text-mono-sm" data-design-text-token="mono-sm">
+              <span class="material-symbols-outlined text-label-md" aria-hidden="true">verified</span>
+              <span>Peer-to-Peer Campus Library · Westfield University</span>
+            </div>
+            <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="headline-lg">Campus Resource Catalog</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Borrow physical textbooks and handwritten notes from peers, or open verified PDFs with AI Tutor.
+            </p>
+          </div>
+
+          <!-- Return Reminder Banner Pill -->
+          <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-lg bg-warning-container text-on-warning-container border border-warning/30 shrink-0 self-start">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">schedule</span>
+            <div class="flex flex-col">
+              <span class="font-label text-label-md tabular-nums" data-design-text-token="label-md">1 active borrow due Dec 10</span>
+              <span class="font-mono text-mono-sm opacity-90" data-design-text-token="mono-sm">Stats 202 · Elena Rostova</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Integrated Search & Format Tabs Row -->
+        <div class="pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md">
+          <!-- COMPONENT: searchbar-standard -->
+          <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="relative flex items-center w-full lg:max-w-xl bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant focus-within:border-light-primary dark:focus-within:border-dark-primary rounded-md px-gutter-sm py-gutter-xs transition-colors duration-state-change ease-state-change" onsubmit="event.preventDefault();">
+            <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant dark:text-dark-on-surface-variant pl-gutter-xs" aria-hidden="true">search</span>
+            <input id="catalog-search" type="search" aria-label="Search resources, courses, or peers" placeholder="Search textbooks, PDFs, or course codes (e.g. CS 301)..." class="w-full bg-transparent border-0 focus:ring-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant px-gutter-sm py-gutter-xs">
+            <button type="submit" aria-label="Submit search" class="inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-light-outline dark:hover:border-dark-outline font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Search</span>
+            </button>
+          </form>
+
+          <!-- Format Switcher Segmented Track -->
+          <div role="tablist" aria-label="Resource format" class="inline-flex flex-wrap items-center gap-gutter-xs p-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant self-start lg:self-auto">
+            <button role="tab" aria-selected="true" data-filter-format="all" data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" type="button" aria-pressed="true" class="format-tab inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+              <span data-design-text-token="label-md" class="tabular-nums">All Resources (6)</span>
+            </button>
+            <button role="tab" aria-selected="false" data-filter-format="digital" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" type="button" aria-pressed="false" class="format-tab inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+              <span class="material-symbols-outlined text-label-lg" aria-hidden="true">picture_as_pdf</span>
+              <span data-design-text-token="label-md" class="tabular-nums">Digital PDFs (2)</span>
+            </button>
+            <button role="tab" aria-selected="false" data-filter-format="physical" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" type="button" aria-pressed="false" class="format-tab inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+              <span class="material-symbols-outlined text-label-lg" aria-hidden="true">menu_book</span>
+              <span data-design-text-token="label-md" class="tabular-nums">Physical &amp; Notes (4)</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Left Filter Rail + 3-Column Resource Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-[256px_1fr] gap-gutter-lg items-start">
+
+        <!-- Mobile Filter Toggle -->
+        <button type="button" onclick="document.getElementById(&#39;catalog-filters&#39;).classList.toggle(&#39;hidden&#39;)" class="lg:hidden inline-flex items-center justify-between px-gutter-md py-gutter-sm rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+          <span class="inline-flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+            <span data-design-text-token="label-md">Filters</span>
+          </span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">expand_more</span>
+        </button>
+
+        <!-- Left Filter Rail -->
+        <aside id="catalog-filters" aria-label="Catalog filters" class="hidden lg:flex lg:sticky lg:top-20 bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-xl p-gutter-md flex-col gap-gutter-md">
+          <div class="flex items-center justify-between pb-gutter-xs border-b border-light-outline-variant dark:border-dark-outline-variant">
+            <h2 class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Filters</h2>
+            <button type="button" id="reset-filters-btn" class="font-label text-label-md text-light-primary dark:text-dark-primary hover:underline" data-design-text-token="label-md">Reset all</button>
+          </div>
+
+          <!-- Availability Filter -->
+          <div class="flex flex-col gap-gutter-sm">
+            <h3 class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">Availability</h3>
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" checked class="rounded-sm border-light-outline dark:border-dark-outline text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+              <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Available now</span>
+            </label>
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" class="rounded-sm border-light-outline dark:border-dark-outline text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+              <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Due back this week</span>
+            </label>
+          </div>
+
+          <!-- Academic Year Filter -->
+          <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+            <h3 class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">Academic Year</h3>
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" class="rounded-sm border-light-outline dark:border-dark-outline text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+              <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">1st &amp; 2nd Year</span>
+            </label>
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" checked class="rounded-sm border-light-outline dark:border-dark-outline text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+              <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">3rd &amp; 4th Year</span>
+            </label>
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" class="rounded-sm border-light-outline dark:border-dark-outline text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+              <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Graduate</span>
+            </label>
+          </div>
+
+          <!-- Department Filter -->
+          <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+            <h3 class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">Department</h3>
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" checked class="rounded-sm border-light-outline dark:border-dark-outline text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+              <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Computer Science</span>
+            </label>
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" checked class="rounded-sm border-light-outline dark:border-dark-outline text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+              <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Biology &amp; Chemistry</span>
+            </label>
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" class="rounded-sm border-light-outline dark:border-dark-outline text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+              <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Mathematics</span>
+            </label>
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" class="rounded-sm border-light-outline dark:border-dark-outline text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+              <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Economics</span>
+            </label>
+          </div>
+
+          <!-- Lender Reputation Filter -->
+          <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+            <h3 class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">Peer Reputation</h3>
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" checked class="rounded-sm border-light-outline dark:border-dark-outline text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+              <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="body-md">4.5 ★ &amp; above</span>
+            </label>
+          </div>
+        </aside>
+
+        <!-- Catalog Feed -->
+        <section aria-label="Shared resources" class="flex flex-col gap-gutter-md">
+          <!-- Active Filters & Sort Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <span id="results-count" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="label-md">Showing 6 verified campus resources</span>
+              <!-- COMPONENT: chip-input -->
+              <span data-component-id="chip-input" data-component-type="chip" data-component-variant="input" class="inline-flex items-center gap-gutter-xs pl-gutter-sm pr-gutter-xs py-gutter-xs rounded-full bg-light-surface-variant dark:bg-dark-surface-variant text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-md">
+                <span data-design-text-token="label-md">4.5 ★ &amp; above</span>
+                <button type="button" aria-label="Remove 4.5 star filter" class="inline-flex items-center justify-center w-5 h-5 rounded-full hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  <span class="material-symbols-outlined text-label-md" aria-hidden="true">close</span>
+                </button>
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <div class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant" role="group" aria-label="Catalog view state">
+                <button type="button" data-view-state="catalog" onclick="setCatalogViewState(&#39;catalog&#39;)" class="view-state-btn px-gutter-sm py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm" data-design-text-token="label-sm">Catalog</button>
+                <button type="button" data-view-state="loading" onclick="setCatalogViewState(&#39;loading&#39;)" class="view-state-btn px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-sm" data-design-text-token="label-sm">Loading</button>
+                <button type="button" data-view-state="empty" onclick="setCatalogViewState(&#39;empty&#39;)" class="view-state-btn px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-sm" data-design-text-token="label-sm">Empty</button>
+              </div>
+              <label for="sort-select" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">Sort by</label>
+              <select id="sort-select" class="rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-label text-label-md text-light-on-surface dark:text-dark-on-surface py-gutter-xs pl-gutter-sm pr-gutter-lg focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+                <option>Highest Reputation</option>
+                <option>Available Now</option>
+                <option>Recently Shared</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 3-Column Resource Grid -->
+          <div id="resource-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter-md items-stretch">
+
+            <!-- Card 1: Physical Book (Available) -->
+            <article data-category="physical" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="resource-card h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary rounded-lg overflow-hidden flex flex-col justify-between transition-colors duration-state-change ease-state-change">
+              <div class="flex flex-col">
+                <header class="px-gutter-md py-gutter-sm bg-light-secondary-container/40 dark:bg-dark-secondary-container/30 border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
+                  <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-secondary-container dark:text-dark-on-secondary-container" data-design-text-token="label-sm">
+                    <span class="material-symbols-outlined text-label-lg" aria-hidden="true">menu_book</span>
+                    Physical Book
+                  </span>
+                  <span class="font-mono text-mono-sm text-on-success-container bg-success-container px-gutter-sm py-gutter-xs rounded-full tabular-nums" data-design-text-token="mono-sm">Available Now</span>
+                </header>
+                <div class="p-gutter-md flex items-start gap-gutter-sm">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCul5qz0W90JqQ69tEqfmN7PoOGY8oRWXJECc2No0oydZJBjNcyIyvz5sF3RQaJV90KhQJCKaL1pPPbYHvD9dLejqljtTXHEXJ07YcgTfzmnBOmXO_js6gWXA0lsa0-7q0m6jm4mrWArpoVi0dVC5cPtHUvtg77cMqwAQ87uqezxHCk8buPYUnlBBuNR3POVXDNsiEwyCgDBIYRMLSK2ZaCPCO5mv5wh-Wb1NzKPKHb69GDzIzTZq1ckcnFw2jH_Q" alt="Front cover of Introduction to Algorithms" class="w-12 aspect-[3/4] object-cover rounded border border-light-outline-variant dark:border-dark-outline-variant shrink-0 bg-light-surface-container dark:bg-dark-surface-container">
+                  <div class="flex flex-col gap-gutter-xs min-w-0">
+                    <div class="flex items-center gap-gutter-xs flex-wrap">
+                      <span class="px-gutter-xs rounded bg-light-surface-container dark:bg-dark-surface-container font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="mono-sm">CS 301</span>
+                      <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">4th Ed. · 14-day loan</span>
+                    </div>
+                    <h3 class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="title-md">Introduction to Algorithms</h3>
+                    <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">Hardcover in near-mint condition. Pickup near Engineering Quad.</p>
+                  </div>
+                </div>
+              </div>
+              <footer class="px-gutter-md pb-gutter-md pt-gutter-sm bg-light-surface-container-low/50 dark:bg-dark-surface-container-low/40 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="w-7 h-7 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container inline-flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">MK</span>
+                    <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Maya Krishnan</span>
+                  </div>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">4.9 ★ · 18 loans</span>
+                </div>
+                <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="openBorrowModal(&#39;Introduction to Algorithms&#39;, &#39;Maya Krishnan&#39;, &#39;14-day loan&#39;)" class="w-full inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container transition-colors duration-state-change ease-state-change">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Request Borrow</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Card 2: Digital PDF (Instant Access + AI Tutor) -->
+            <article data-category="digital" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="resource-card h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary rounded-lg overflow-hidden flex flex-col justify-between transition-colors duration-state-change ease-state-change">
+              <div class="flex flex-col">
+                <header class="px-gutter-md py-gutter-sm bg-light-primary-container/25 dark:bg-dark-primary-container/35 border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
+                  <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-primary dark:text-dark-primary" data-design-text-token="label-sm">
+                    <span class="material-symbols-outlined text-label-lg" aria-hidden="true">picture_as_pdf</span>
+                    Digital PDF
+                  </span>
+                  <span class="font-mono text-mono-sm text-on-success-container bg-success-container px-gutter-sm py-gutter-xs rounded-full" data-design-text-token="mono-sm">Instant Access</span>
+                </header>
+                <div class="p-gutter-md flex flex-col gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-xs flex-wrap">
+                    <span class="px-gutter-xs rounded bg-light-surface-container dark:bg-dark-surface-container font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="mono-sm">CHEM 212</span>
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">28 pages · 4.2 MB</span>
+                  </div>
+                  <h3 class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="title-md">Organic Chemistry Mechanisms</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">Annotated synthesis pathways and practice problems for Midterm 2.</p>
+                </div>
+              </div>
+              <footer class="px-gutter-md pb-gutter-md pt-gutter-sm bg-light-surface-container-low/50 dark:bg-dark-surface-container-low/40 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="w-7 h-7 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container inline-flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">PN</span>
+                    <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Priya Nair</span>
+                  </div>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">5.0 ★ · 31 shares</span>
+                </div>
+                <div class="flex items-center gap-gutter-sm">
+                  <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Ask AI Tutor about Organic Chemistry II" title="Ask AI Tutor" class="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-primary dark:text-dark-primary border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+                  </button>
+                  <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="flex-1 inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-outline dark:hover:border-dark-outline hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change ease-state-change">
+                    <span class="font-label text-label-md" data-design-text-token="label-md">Open PDF</span>
+                  </button>
+                </div>
+              </footer>
+            </article>
+
+            <!-- Card 3: Handwritten Notes (Available) -->
+            <article data-category="physical" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="resource-card h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary rounded-lg overflow-hidden flex flex-col justify-between transition-colors duration-state-change ease-state-change">
+              <div class="flex flex-col">
+                <header class="px-gutter-md py-gutter-sm bg-light-tertiary-container/40 dark:bg-dark-tertiary-container/30 border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
+                  <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-tertiary-container dark:text-dark-on-tertiary-container" data-design-text-token="label-sm">
+                    <span class="material-symbols-outlined text-label-lg" aria-hidden="true">edit_note</span>
+                    Handwritten Notes
+                  </span>
+                  <span class="font-mono text-mono-sm text-on-success-container bg-success-container px-gutter-sm py-gutter-xs rounded-full tabular-nums" data-design-text-token="mono-sm">Available Now</span>
+                </header>
+                <div class="p-gutter-md flex flex-col gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-xs flex-wrap">
+                    <span class="px-gutter-xs rounded bg-light-surface-container dark:bg-dark-surface-container font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="mono-sm">MATH 240</span>
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Bound Notebook · 7-day loan</span>
+                  </div>
+                  <h3 class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="title-md">Linear Algebra Proofs</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">Color-coded lecture notes from Prof. Patel&#39;s Fall seminar.</p>
+                </div>
+              </div>
+              <footer class="px-gutter-md pb-gutter-md pt-gutter-sm bg-light-surface-container-low/50 dark:bg-dark-surface-container-low/40 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="w-7 h-7 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container inline-flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">LC</span>
+                    <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Lucas Chen</span>
+                  </div>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">4.8 ★ · 12 loans</span>
+                </div>
+                <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="openBorrowModal(&#39;Linear Algebra Proofs&#39;, &#39;Lucas Chen&#39;, &#39;7-day loan&#39;)" class="w-full inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container transition-colors duration-state-change ease-state-change">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Request Borrow</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Card 4: Physical Book (Due Back Dec 10) -->
+            <article data-category="physical" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="resource-card h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary rounded-lg overflow-hidden flex flex-col justify-between transition-colors duration-state-change ease-state-change">
+              <div class="flex flex-col">
+                <header class="px-gutter-md py-gutter-sm bg-light-secondary-container/40 dark:bg-dark-secondary-container/30 border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
+                  <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-secondary-container dark:text-dark-on-secondary-container" data-design-text-token="label-sm">
+                    <span class="material-symbols-outlined text-label-lg" aria-hidden="true">menu_book</span>
+                    Physical Book
+                  </span>
+                  <span class="font-mono text-mono-sm text-on-warning-container bg-warning-container px-gutter-sm py-gutter-xs rounded-full tabular-nums" data-design-text-token="mono-sm">Due Back Dec 10</span>
+                </header>
+                <div class="p-gutter-md flex items-start gap-gutter-sm">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrAJfZeQCpL7mymXm2GnV7HrCIB8-a4f2IAr_PF_MG26UJMRO57n6sK2iS7BeAM4pEHsURa-KwbA_D2AbfXCV2ftkTlLj3hoIDTF7Z-4JYZTipozL7JPWwKLIV-jUpOn51dBkNeT2f9knZRhm8m8XTlLMU0niZTk7vXWUaMlBZKg2dddSYiH2GAIzL4kcy_sIGsuf-4b7bb2wac10ZIUZv2btZKOZRJcYjWJ2MXiegvTkoi4nYudcHulH1jt74y2" alt="Front cover of Macroeconomic Theory" class="w-12 aspect-[3/4] object-cover rounded border border-light-outline-variant dark:border-dark-outline-variant shrink-0 bg-light-surface-container dark:bg-dark-surface-container">
+                  <div class="flex flex-col gap-gutter-xs min-w-0">
+                    <div class="flex items-center gap-gutter-xs flex-wrap">
+                      <span class="px-gutter-xs rounded bg-light-surface-container dark:bg-dark-surface-container font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="mono-sm">ECON 305</span>
+                      <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">3rd Ed. · 14-day loan</span>
+                    </div>
+                    <h3 class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="title-md">Macroeconomic Theory</h3>
+                    <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">Paperback with clean margins. Hand-off at Main Library Lobby.</p>
+                  </div>
+                </div>
+              </div>
+              <footer class="px-gutter-md pb-gutter-md pt-gutter-sm bg-light-surface-container-low/50 dark:bg-dark-surface-container-low/40 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="w-7 h-7 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container inline-flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">ER</span>
+                    <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Elena Rostova</span>
+                  </div>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">4.9 ★ · 22 loans</span>
+                </div>
+                <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="openBorrowModal(&#39;Macroeconomic Theory&#39;, &#39;Elena Rostova&#39;, &#39;Available Dec 10&#39;)" class="w-full inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-outline dark:hover:border-dark-outline hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change ease-state-change">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Join Waitlist</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Card 5: Digital PDF (Instant Access + AI Tutor) -->
+            <article data-category="digital" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="resource-card h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary rounded-lg overflow-hidden flex flex-col justify-between transition-colors duration-state-change ease-state-change">
+              <div class="flex flex-col">
+                <header class="px-gutter-md py-gutter-sm bg-light-primary-container/25 dark:bg-dark-primary-container/35 border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
+                  <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-primary dark:text-dark-primary" data-design-text-token="label-sm">
+                    <span class="material-symbols-outlined text-label-lg" aria-hidden="true">picture_as_pdf</span>
+                    Digital PDF
+                  </span>
+                  <span class="font-mono text-mono-sm text-on-success-container bg-success-container px-gutter-sm py-gutter-xs rounded-full" data-design-text-token="mono-sm">Instant Access</span>
+                </header>
+                <div class="p-gutter-md flex flex-col gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-xs flex-wrap">
+                    <span class="px-gutter-xs rounded bg-light-surface-container dark:bg-dark-surface-container font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="mono-sm">CS 410</span>
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">42 pages · 6.8 MB</span>
+                  </div>
+                  <h3 class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="title-md">Operating Systems Locks</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">Complete mutex, semaphore, and deadlock study guide with diagrams.</p>
+                </div>
+              </div>
+              <footer class="px-gutter-md pb-gutter-md pt-gutter-sm bg-light-surface-container-low/50 dark:bg-dark-surface-container-low/40 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="w-7 h-7 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container inline-flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">MV</span>
+                    <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Marcus Vance</span>
+                  </div>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">4.7 ★ · 9 shares</span>
+                </div>
+                <div class="flex items-center gap-gutter-sm">
+                  <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Ask AI Tutor about Operating Systems" title="Ask AI Tutor" class="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-primary dark:text-dark-primary border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+                  </button>
+                  <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="flex-1 inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-outline dark:hover:border-dark-outline hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change ease-state-change">
+                    <span class="font-label text-label-md" data-design-text-token="label-md">Open PDF</span>
+                  </button>
+                </div>
+              </footer>
+            </article>
+
+            <!-- Card 6: Handwritten Notes (Available) -->
+            <article data-category="physical" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="resource-card h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary rounded-lg overflow-hidden flex flex-col justify-between transition-colors duration-state-change ease-state-change">
+              <div class="flex flex-col">
+                <header class="px-gutter-md py-gutter-sm bg-light-tertiary-container/40 dark:bg-dark-tertiary-container/30 border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
+                  <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-tertiary-container dark:text-dark-on-tertiary-container" data-design-text-token="label-sm">
+                    <span class="material-symbols-outlined text-label-lg" aria-hidden="true">edit_note</span>
+                    Handwritten Notes
+                  </span>
+                  <span class="font-mono text-mono-sm text-on-success-container bg-success-container px-gutter-sm py-gutter-xs rounded-full tabular-nums" data-design-text-token="mono-sm">Available Now</span>
+                </header>
+                <div class="p-gutter-md flex flex-col gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-xs flex-wrap">
+                    <span class="px-gutter-xs rounded bg-light-surface-container dark:bg-dark-surface-container font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="mono-sm">BIO 118</span>
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Spiral Binder · 7-day loan</span>
+                  </div>
+                  <h3 class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="title-md">Cell Biology Lab Sketches</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">Labeled organelle drawings and staining protocol checklists.</p>
+                </div>
+              </div>
+              <footer class="px-gutter-md pb-gutter-md pt-gutter-sm bg-light-surface-container-low/50 dark:bg-dark-surface-container-low/40 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="w-7 h-7 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container inline-flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">HK</span>
+                    <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Hannah Kim</span>
+                  </div>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">5.0 ★ · 15 loans</span>
+                </div>
+                <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="openBorrowModal(&#39;Cell Biology Lab Sketches&#39;, &#39;Hannah Kim&#39;, &#39;7-day loan&#39;)" class="w-full inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container transition-colors duration-state-change ease-state-change">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Request Borrow</span>
+                </button>
+              </footer>
+            </article>
+
+          </div>
+
+          <!-- Skeleton Loading Grid (Hidden by default) -->
+          <div id="resource-skeleton" aria-label="Loading resources" aria-busy="true" class="hidden grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter-md">
+            <div class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-md flex flex-col justify-between gap-gutter-md animate-pulse">
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="h-6 w-28 rounded-full bg-light-surface-container dark:bg-dark-surface-container"></span>
+                  <span class="h-6 w-24 rounded-full bg-light-surface-container dark:bg-dark-surface-container"></span>
+                </div>
+                <span class="h-5 w-3/4 rounded bg-light-surface-container dark:bg-dark-surface-container mt-gutter-xs"></span>
+                <span class="h-4 w-1/2 rounded bg-light-surface-container dark:bg-dark-surface-container"></span>
+                <span class="h-4 w-full rounded bg-light-surface-container dark:bg-dark-surface-container mt-gutter-xs"></span>
+                <span class="h-4 w-5/6 rounded bg-light-surface-container dark:bg-dark-surface-container"></span>
+              </div>
+              <div class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between">
+                  <span class="h-6 w-32 rounded bg-light-surface-container dark:bg-dark-surface-container"></span>
+                  <span class="h-4 w-16 rounded bg-light-surface-container dark:bg-dark-surface-container"></span>
+                </div>
+                <span class="h-9 w-full rounded bg-light-surface-container dark:bg-dark-surface-container"></span>
+              </div>
+            </div>
+            <div class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-md flex flex-col justify-between gap-gutter-md animate-pulse">
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="h-6 w-28 rounded-full bg-light-surface-container dark:bg-dark-surface-container"></span>
+                  <span class="h-6 w-24 rounded-full bg-light-surface-container dark:bg-dark-surface-container"></span>
+                </div>
+                <span class="h-5 w-4/5 rounded bg-light-surface-container dark:bg-dark-surface-container mt-gutter-xs"></span>
+                <span class="h-4 w-2/5 rounded bg-light-surface-container dark:bg-dark-surface-container"></span>
+                <span class="h-4 w-full rounded bg-light-surface-container dark:bg-dark-surface-container mt-gutter-xs"></span>
+                <span class="h-4 w-4/6 rounded bg-light-surface-container dark:bg-dark-surface-container"></span>
+              </div>
+              <div class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between">
+                  <span class="h-6 w-32 rounded bg-light-surface-container dark:bg-dark-surface-container"></span>
+                  <span class="h-4 w-16 rounded bg-light-surface-container dark:bg-dark-surface-container"></span>
+                </div>
+                <span class="h-9 w-full rounded bg-light-surface-container dark:bg-dark-surface-container"></span>
+              </div>
+            </div>
+            <div class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-md flex flex-col justify-between gap-gutter-md animate-pulse">
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="h-6 w-28 rounded-full bg-light-surface-container dark:bg-dark-surface-container"></span>
+                  <span class="h-6 w-24 rounded-full bg-light-surface-container dark:bg-dark-surface-container"></span>
+                </div>
+                <span class="h-5 w-3/5 rounded bg-light-surface-container dark:bg-dark-surface-container mt-gutter-xs"></span>
+                <span class="h-4 w-1/2 rounded bg-light-surface-container dark:bg-dark-surface-container"></span>
+                <span class="h-4 w-full rounded bg-light-surface-container dark:bg-dark-surface-container mt-gutter-xs"></span>
+                <span class="h-4 w-5/6 rounded bg-light-surface-container dark:bg-dark-surface-container"></span>
+              </div>
+              <div class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between">
+                  <span class="h-6 w-32 rounded bg-light-surface-container dark:bg-dark-surface-container"></span>
+                  <span class="h-4 w-16 rounded bg-light-surface-container dark:bg-dark-surface-container"></span>
+                </div>
+                <span class="h-9 w-full rounded bg-light-surface-container dark:bg-dark-surface-container"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- No Matching Resources Empty State (Hidden by default) -->
+          <div id="resource-empty" class="hidden bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-xl flex-col items-center text-center gap-gutter-md py-16">
+            <span class="w-12 h-12 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">search_off</span>
+            </span>
+            <div class="flex flex-col gap-gutter-xs max-w-md">
+              <h3 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">No matching resources</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+                We couldn&#39;t find any textbooks, handwritten notes, or PDFs matching your current search and filter criteria.
+              </p>
+            </div>
+            <button type="button" onclick="resetCatalogFilters()" class="px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container font-label text-label-md transition-colors duration-state-change ease-state-change" data-design-text-token="label-md">
+              Clear All Filters
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Borrow Request Modal (Hidden by default, opens on Request Borrow click) -->
+    <div id="borrow-modal" role="dialog" aria-modal="true" aria-labelledby="borrow-modal-title" class="hidden fixed inset-0 z-50 bg-light-on-surface/40 dark:bg-dark-on-surface/40 flex items-center justify-center p-gutter-md">
+      <div class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg max-w-md w-full p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 id="borrow-modal-title" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Request Borrow</h2>
+            <p id="borrow-modal-subtitle" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md"></p>
+          </div>
+          <button type="button" onclick="closeBorrowModal()" aria-label="Close modal" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <form onsubmit="submitBorrowRequest(event)" class="flex flex-col gap-gutter-md">
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Pickup date</span>
+              <input type="date" value="2026-12-08" required class="rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Return date</span>
+              <input type="date" value="2026-12-22" required class="rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+            </label>
+          </div>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Private message to lender</span>
+            <textarea rows="3" placeholder="Hi! Can we meet near the Engineering Quad after 2 PM?" class="rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary"></textarea>
+          </label>
+
+          <div class="flex items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+            <button type="button" onclick="closeBorrowModal()" class="px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low font-label text-label-md" data-design-text-token="label-md">Cancel</button>
+            <button type="submit" class="px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container font-label text-label-md" data-design-text-token="label-md">Send Request</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Confirmation Toast -->
+    <div id="request-toast" role="status" class="hidden fixed bottom-20 md:bottom-6 right-6 z-50 bg-light-inverse-surface dark:bg-dark-primary-container text-light-inverse-on-surface dark:text-dark-on-primary-container px-gutter-md py-gutter-sm rounded-md flex items-center gap-gutter-sm">
+      <span class="material-symbols-outlined text-title-md text-light-inverse-primary dark:text-dark-primary" aria-hidden="true">check_circle</span>
+      <span id="toast-message" class="font-label text-label-md" data-design-text-token="label-md">Borrow request sent to lender.</span>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav aria-label="Mobile navigation" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-t border-light-outline-variant dark:border-dark-outline-variant grid grid-cols-5">
+      <a href="#discover" aria-current="page" class="flex flex-col items-center justify-center py-gutter-xs min-h-[56px] text-light-primary dark:text-dark-primary font-label text-label-sm">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">explore</span>
+        <span data-design-text-token="label-sm">Discover</span>
+      </a>
+      <a href="#my-loans" class="flex flex-col items-center justify-center py-gutter-xs min-h-[56px] text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu_book</span>
+        <span data-design-text-token="label-sm">Loans</span>
+      </a>
+      <a href="#messages" class="flex flex-col items-center justify-center py-gutter-xs min-h-[56px] text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">chat</span>
+        <span data-design-text-token="label-sm">Messages</span>
+      </a>
+      <a href="#ai-tutor" class="flex flex-col items-center justify-center py-gutter-xs min-h-[56px] text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+        <span data-design-text-token="label-sm">AI Tutor</span>
+      </a>
+      <a href="#analytics" class="flex flex-col items-center justify-center py-gutter-xs min-h-[56px] text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">bar_chart</span>
+        <span data-design-text-token="label-sm">Analytics</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    // Format tab filtering
+    const tabs = document.querySelectorAll('.format-tab');
+    const cards = document.querySelectorAll('.resource-card');
+    const resultsCount = document.getElementById('results-count');
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const format = tab.getAttribute('data-filter-format');
+
+        tabs.forEach((t) => {
+          const isSelected = t === tab;
+          t.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+          t.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+          if (isSelected) {
+            t.className = 'format-tab inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary';
+          } else {
+            t.className = 'format-tab inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary';
+          }
+        });
+
+        let visible = 0;
+        cards.forEach((card) => {
+          const matches = format === 'all' || card.getAttribute('data-category') === format;
+          card.classList.toggle('hidden', !matches);
+          if (matches) visible += 1;
+        });
+
+        resultsCount.textContent = `Showing ${visible} verified campus resource${visible === 1 ? '' : 's'}`;
+      });
+    });
+
+    // Borrow Request Modal
+    const modal = document.getElementById('borrow-modal');
+    const modalSubtitle = document.getElementById('borrow-modal-subtitle');
+    const toast = document.getElementById('request-toast');
+    const toastMessage = document.getElementById('toast-message');
+
+    function openBorrowModal(title, lender, term) {
+      modalSubtitle.textContent = `${title} · Lender: ${lender} (${term})`;
+      modal.classList.remove('hidden');
+    }
+
+    function closeBorrowModal() {
+      modal.classList.add('hidden');
+    }
+
+    function submitBorrowRequest(event) {
+      event.preventDefault();
+      closeBorrowModal();
+      toastMessage.textContent = 'Borrow request sent! Check Messages for lender confirmation.';
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3500);
+    }
+
+    // Notifications Popover & Empty / Unread States
+    const notificationsPopover = document.getElementById('notifications-popover');
+    const notificationsBtn = document.getElementById('notifications-btn');
+    const notificationsList = document.getElementById('notifications-list');
+    const notificationsEmpty = document.getElementById('notifications-empty');
+    const unreadDot = document.getElementById('notifications-unread-dot');
+    const unreadBadge = document.getElementById('notifications-unread-badge');
+
+    function toggleNotifications() {
+      const isHidden = notificationsPopover.classList.contains('hidden');
+      notificationsPopover.classList.toggle('hidden', !isHidden);
+      notificationsBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+    }
+
+    function markAllNotificationsRead() {
+      document.querySelectorAll('.notif-item').forEach((item) => {
+        item.classList.remove('bg-light-surface-container-low dark:bg-dark-surface-container-low');
+      });
+      document.querySelectorAll('.notif-dot').forEach((dot) => {
+        dot.classList.add('hidden');
+      });
+      unreadDot.classList.add('hidden');
+      unreadBadge.textContent = '0 unread';
+      unreadBadge.className = 'px-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono text-mono-sm tabular-nums';
+      notificationsBtn.setAttribute('aria-label', 'Notifications and return reminders (0 unread)');
+    }
+
+    function toggleEmptyNotifications() {
+      const showingEmpty = !notificationsEmpty.classList.contains('hidden');
+      notificationsEmpty.classList.toggle('hidden', showingEmpty);
+      notificationsEmpty.classList.toggle('flex', !showingEmpty);
+      notificationsList.classList.toggle('hidden', !showingEmpty);
+      document.getElementById('toggle-empty-notif-btn').textContent = showingEmpty ? 'Empty' : 'Unread';
+    }
+
+    // Catalog Skeleton Loading & Empty States
+    const resourceGrid = document.getElementById('resource-grid');
+    const resourceSkeleton = document.getElementById('resource-skeleton');
+    const resourceEmpty = document.getElementById('resource-empty');
+    const catalogSearch = document.getElementById('catalog-search');
+
+    function setCatalogViewState(state) {
+      document.querySelectorAll('.view-state-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-view-state') === state;
+        btn.className = active
+          ? 'view-state-btn px-gutter-sm py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm'
+          : 'view-state-btn px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-sm';
+      });
+
+      resourceGrid.classList.toggle('hidden', state !== 'catalog');
+      resourceSkeleton.classList.toggle('hidden', state !== 'loading');
+      resourceEmpty.classList.toggle('hidden', state !== 'empty');
+      resourceEmpty.classList.toggle('flex', state === 'empty');
+
+      if (state === 'loading') {
+        resultsCount.textContent = 'Loading campus resources...';
+      } else if (state === 'empty') {
+        resultsCount.textContent = 'Showing 0 verified campus resources';
+      } else {
+        const visibleCount = Array.from(cards).filter((c) => !c.classList.contains('hidden')).length;
+        resultsCount.textContent = `Showing ${visibleCount} verified campus resource${visibleCount === 1 ? '' : 's'}`;
+      }
+    }
+
+    function resetCatalogFilters() {
+      catalogSearch.value = '';
+      cards.forEach((c) => c.classList.remove('hidden'));
+      tabs[0].click();
+      setCatalogViewState('catalog');
+    }
+
+    catalogSearch.addEventListener('input', () => {
+      const q = catalogSearch.value.trim().toLowerCase();
+      let visible = 0;
+      cards.forEach((card) => {
+        const matches = !q || card.textContent.toLowerCase().includes(q);
+        card.classList.toggle('hidden', !matches);
+        if (matches) visible += 1;
+      });
+      setCatalogViewState(visible === 0 ? 'empty' : 'catalog');
+    });
+  </script>
+
+  <script>
+    (function initTheme() {
+      const saved = localStorage.getItem("accesshub-theme");
+      if (saved === "dark") {
+        document.documentElement.classList.add("dark");
+      }
+      const icon = document.getElementById("theme-toggle-icon");
+      const btn = document.getElementById("theme-toggle-btn");
+      const isDark = document.documentElement.classList.contains("dark");
+      if (icon) icon.textContent = isDark ? "light_mode" : "dark_mode";
+      if (btn) btn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+    })();
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem("accesshub-theme", isDark ? "dark" : "light");
+      const icon = document.getElementById("theme-toggle-icon");
+      const btn = document.getElementById("theme-toggle-btn");
+      if (icon) icon.textContent = isDark ? "light_mode" : "dark_mode";
+      if (btn) btn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+    }
+  </script>
+
+
+</body></html>

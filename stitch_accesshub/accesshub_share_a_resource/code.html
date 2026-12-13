@@ -1,0 +1,850 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AccessHub — Share a Resource</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#157347',
+        'on-success': '#FFFFFF',
+        'success-container': '#D1FAE5',
+        'on-success-container': '#065F46',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#004349',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F5C63',
+        'light-on-primary-container': '#CAF9FF',
+        'light-secondary': '#A23E18',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDBCF',
+        'light-on-secondary-container': '#6F2000',
+        'light-tertiary': '#5C310E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDCC6',
+        'light-on-tertiary-container': '#4E2504',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FAFA',
+        'light-on-background': '#191C1D',
+        'light-surface': '#F8FAFA',
+        'light-surface-dim': '#D8DADA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F4F4',
+        'light-surface-container': '#ECEEEE',
+        'light-surface-container-high': '#E6E8E8',
+        'light-surface-container-highest': '#E1E3E3',
+        'light-on-surface': '#191C1D',
+        'light-surface-variant': '#DBE4E5',
+        'light-on-surface-variant': '#3F484A',
+        'light-outline': '#6F797A',
+        'light-outline-variant': '#BFC8C9',
+        'light-inverse-surface': '#2E3131',
+        'light-inverse-on-surface': '#EFF1F1',
+        'light-inverse-primary': '#90D1D9',
+        'dark-primary': '#90D1D9',
+        'dark-on-primary': '#00363B',
+        'dark-primary-container': '#0F5C63',
+        'dark-on-primary-container': '#CAF9FF',
+        'dark-secondary': '#FFB59C',
+        'dark-on-secondary': '#5C1900',
+        'dark-secondary-container': '#852A03',
+        'dark-on-secondary-container': '#FFDBCF',
+        'dark-tertiary': '#FCB88B',
+        'dark-on-tertiary': '#4E2504',
+        'dark-tertiary-container': '#784723',
+        'dark-on-tertiary-container': '#FFDCC6',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111414',
+        'dark-on-background': '#E1E3E3',
+        'dark-surface': '#111414',
+        'dark-surface-dim': '#111414',
+        'dark-surface-bright': '#363A3A',
+        'dark-surface-container-lowest': '#0B0F0F',
+        'dark-surface-container-low': '#191C1D',
+        'dark-surface-container': '#1D2021',
+        'dark-surface-container-high': '#272B2B',
+        'dark-surface-container-highest': '#323536',
+        'dark-on-surface': '#E1E3E3',
+        'dark-surface-variant': '#3F484A',
+        'dark-on-surface-variant': '#BFC8C9',
+        'dark-outline': '#899294',
+        'dark-outline-variant': '#3F484A',
+        'dark-inverse-surface': '#E1E3E3',
+        'dark-inverse-on-surface': '#2E3131',
+        'dark-inverse-primary': '#21676F',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-light-surface dark:bg-dark-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top App Shell Header (Student) -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg h-16 flex items-center justify-between gap-gutter-sm sm:gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <a href="#discover" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary rounded min-w-0">
+            <span class="w-9 h-9 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">school</span>
+            </span>
+            <div class="flex flex-col min-w-0">
+              <span class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface leading-none" data-design-text-token="title-lg">AccessHub</span>
+              <span class="hidden sm:inline font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">westfield.edu · Verified</span>
+            </div>
+          </a>
+
+          <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-xs ml-gutter-lg">
+            <a href="#discover" class="shrink-0 px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low font-label text-label-lg transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">Discover</a>
+            <a href="#my-loans" class="shrink-0 px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low font-label text-label-lg transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">My Loans</a>
+            <a href="#messages" class="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low font-label text-label-lg transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg">Messages</span>
+              <span class="px-gutter-xs rounded-full bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">2</span>
+            </a>
+            <a href="#ai-tutor" class="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low font-label text-label-lg transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-label-lg text-light-primary dark:text-dark-primary" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-lg">AI Tutor</span>
+            </a>
+            <a href="#analytics" class="shrink-0 px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low font-label text-label-lg transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">Analytics</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-xs sm:gap-gutter-sm shrink-0">
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" aria-label="Share Resource" class="shrink-0 inline-flex items-center justify-center gap-gutter-sm w-10 h-10 sm:w-auto sm:h-auto sm:px-gutter-md sm:py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">upload_file</span>
+            <span class="hidden sm:inline font-label text-label-lg" data-design-text-token="label-lg">Share Resource</span>
+          </button>
+          <button id="theme-toggle-btn" type="button" onclick="toggleTheme()" aria-label="Switch to dark theme" class="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-light-outline dark:hover:border-dark-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary transition-colors duration-state-change ease-state-change">
+            <span id="theme-toggle-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">dark_mode</span>
+          </button>
+          <button type="button" aria-label="Student profile Jordan A." class="flex items-center gap-gutter-xs sm:gap-gutter-sm p-gutter-xs sm:pl-gutter-xs sm:pr-gutter-sm sm:py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shrink-0">
+            <span class="w-7 h-7 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container inline-flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">JA</span>
+            <span class="hidden sm:inline font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Jordan A.</span>
+            <span class="hidden md:inline font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">4.9 ★</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg pt-gutter-lg pb-24 md:pb-gutter-xl flex flex-col gap-gutter-lg">
+
+      <!-- Page Header & State Preview Bar -->
+      <div class="flex flex-col gap-gutter-sm">
+        <a href="#discover" class="inline-flex self-start items-center gap-gutter-xs font-label text-label-md text-light-primary dark:text-dark-primary hover:underline">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-md">Back to Catalog</span>
+        </a>
+
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">Share a Resource</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">
+              Upload a verified academic PDF, configure visibility and sharing permissions, and preview how your resource will appear in the campus catalog.
+            </p>
+          </div>
+
+          <!-- Interactive State Switcher -->
+          <div class="flex flex-wrap items-center gap-gutter-xs p-gutter-xs rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant self-start lg:self-auto">
+            <span class="px-gutter-xs font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">State:</span>
+            <button type="button" id="state-btn-empty" onclick="setScreenState(&#39;empty&#39;)" class="px-gutter-sm py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm" data-design-text-token="label-sm">Empty</button>
+            <button type="button" id="state-btn-uploading" onclick="setScreenState(&#39;uploading&#39;)" class="px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-sm" data-design-text-token="label-sm">Uploading</button>
+            <button type="button" id="state-btn-success" onclick="setScreenState(&#39;success&#39;)" class="px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-sm" data-design-text-token="label-sm">Success</button>
+            <button type="button" id="state-btn-upload-error" onclick="setScreenState(&#39;upload-error&#39;)" class="px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-sm" data-design-text-token="label-sm">Upload Error</button>
+            <button type="button" id="state-btn-duplicate" onclick="setScreenState(&#39;duplicate&#39;)" class="px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-sm" data-design-text-token="label-sm">Duplicate</button>
+            <button type="button" id="state-btn-validation" onclick="setScreenState(&#39;validation&#39;)" class="px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-sm" data-design-text-token="label-sm">Validation</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-Column Workspace Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+        <!-- Left Column: Upload Area & Metadata Form -->
+        <section aria-label="Resource upload and details" class="lg:col-span-7 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-lg">
+
+          <form id="share-resource-form" novalidate onsubmit="handlePublish(event)" class="flex flex-col gap-gutter-lg">
+
+            <!-- 1. PDF Drag-and-Drop Upload Area -->
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">PDF Document</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">PDF only · Max 25 MB</span>
+              </div>
+
+              <!-- Dropzone -->
+              <div id="pdf-dropzone" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)" class="p-gutter-lg rounded-md border border-dashed border-light-outline dark:border-dark-outline bg-light-surface-container-low dark:bg-dark-surface-container-low flex flex-col items-center text-center gap-gutter-sm transition-colors duration-state-change ease-state-change">
+                <span class="w-11 h-11 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container inline-flex items-center justify-center">
+                  <span class="material-symbols-outlined text-headline-md" aria-hidden="true">picture_as_pdf</span>
+                </span>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Drag and drop your PDF file here</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Textbooks, lecture notes, past question papers, or reference guides</span>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-gutter-sm pt-gutter-xs">
+                  <label class="cursor-pointer inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container font-label text-label-md transition-colors duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload_file</span>
+                    <span data-design-text-token="label-md">Select PDF File</span>
+                    <input id="pdf-file-input" type="file" accept=".pdf,application/pdf" onchange="handleFileSelect(event)" class="hidden">
+                  </label>
+                  <button type="button" onclick="loadSamplePdf()" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface hover:border-light-outline dark:hover:border-dark-outline font-label text-label-md transition-colors duration-state-change ease-state-change" data-design-text-token="label-md">Use Sample PDF</button>
+                </div>
+              </div>
+
+              <!-- Invalid File Type / File Required Inline Error -->
+              <div id="file-validation-error" class="hidden p-gutter-sm rounded bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container border border-light-error dark:border-dark-error flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">error</span>
+                <span id="file-validation-text" class="font-body text-body-sm" data-design-text-token="body-sm">Please select a valid PDF file (.pdf) under 25 MB.</span>
+              </div>
+
+              <!-- Selected File & Upload Progress Indicator -->
+              <div id="selected-file-card" class="hidden p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm min-w-0">
+                    <span class="w-9 h-9 rounded bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container inline-flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">description</span>
+                    </span>
+                    <div class="flex flex-col min-w-0">
+                      <span id="file-name-display" class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface break-all" data-design-text-token="mono-md">CS301_Algorithms_Midterm_Notes.pdf</span>
+                      <span id="file-meta-display" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">6.4 MB · 24 pages · PDF</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-gutter-xs shrink-0">
+                    <span id="upload-status-badge" class="px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">Uploading 64%</span>
+                    <button type="button" onclick="clearSelectedFile()" aria-label="Remove selected file" class="w-8 h-8 rounded inline-flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-error dark:hover:text-dark-error hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="w-full h-2 rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden">
+                    <div id="upload-progress-bar" class="h-2 rounded-full bg-light-primary dark:bg-dark-primary transition-all duration-surface-enter ease-surface-enter" style="width: 64%;"></div>
+                  </div>
+                  <div class="flex items-center justify-between font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                    <span id="upload-progress-detail" data-design-text-token="mono-sm">4.1 MB of 6.4 MB uploaded</span>
+                    <span id="upload-progress-pct" data-design-text-token="mono-sm">64%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Resource Type Selection -->
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Resource type <span class="text-light-error dark:text-dark-error">*</span></span>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm" role="radiogroup" aria-label="Resource type">
+                <label class="resource-type-option p-gutter-sm rounded-md border border-light-primary dark:border-dark-primary bg-light-surface-container-low dark:bg-dark-surface-container-low flex flex-col gap-gutter-xs cursor-pointer">
+                  <div class="flex items-center justify-between">
+                    <span class="material-symbols-outlined text-title-md text-light-primary dark:text-dark-primary" aria-hidden="true">edit_note</span>
+                    <input type="radio" name="resource-type" value="Notes" checked onchange="syncResourceTypeCards()" class="text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+                  </div>
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Notes</span>
+                </label>
+
+                <label class="resource-type-option p-gutter-sm rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest flex flex-col gap-gutter-xs cursor-pointer">
+                  <div class="flex items-center justify-between">
+                    <span class="material-symbols-outlined text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">menu_book</span>
+                    <input type="radio" name="resource-type" value="Textbook" onchange="syncResourceTypeCards()" class="text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+                  </div>
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Textbook</span>
+                </label>
+
+                <label class="resource-type-option p-gutter-sm rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest flex flex-col gap-gutter-xs cursor-pointer">
+                  <div class="flex items-center justify-between">
+                    <span class="material-symbols-outlined text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">quiz</span>
+                    <input type="radio" name="resource-type" value="Question Paper" onchange="syncResourceTypeCards()" class="text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+                  </div>
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Question Paper</span>
+                </label>
+
+                <label class="resource-type-option p-gutter-sm rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest flex flex-col gap-gutter-xs cursor-pointer">
+                  <div class="flex items-center justify-between">
+                    <span class="material-symbols-outlined text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">library_books</span>
+                    <input type="radio" name="resource-type" value="Reference Material" onchange="syncResourceTypeCards()" class="text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+                  </div>
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Reference Material</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 3. Core Metadata Fields -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs sm:col-span-2">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Resource title <span class="text-light-error dark:text-dark-error">*</span></span>
+                <input id="input-title" type="text" required placeholder="e.g., CS 301 Dynamic Programming &amp; Graph Algorithms Notes" oninput="updatePreviewMeta()" class="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+                <span id="err-title" class="hidden font-body text-body-sm text-light-error dark:text-dark-error" data-design-text-token="body-sm">Enter a descriptive resource title.</span>
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Subject / Category <span class="text-light-error dark:text-dark-error">*</span></span>
+                <select id="input-category" onchange="updatePreviewMeta()" class="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+                  <option value>Select subject...</option>
+                  <option value="Computer Science">Computer Science</option>
+                  <option value="Mathematics">Mathematics</option>
+                  <option value="Biology &amp; Chemistry">Biology &amp; Chemistry</option>
+                  <option value="Economics">Economics</option>
+                  <option value="Physics &amp; Engineering">Physics &amp; Engineering</option>
+                </select>
+                <span id="err-category" class="hidden font-body text-body-sm text-light-error dark:text-dark-error" data-design-text-token="body-sm">Choose a subject category.</span>
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Author / Instructor <span class="text-light-error dark:text-dark-error">*</span></span>
+                <input id="input-author" type="text" required placeholder="e.g., Prof. R. Patel / Jordan A." oninput="updatePreviewMeta()" class="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+                <span id="err-author" class="hidden font-body text-body-sm text-light-error dark:text-dark-error" data-design-text-token="body-sm">Specify the author or course instructor.</span>
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Course code</span>
+                <input id="input-course" type="text" placeholder="e.g., CS 301" oninput="updatePreviewMeta()" class="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+              </label>
+
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Academic year</span>
+                  <select id="input-year" class="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+                    <option>1st Year</option>
+                    <option>2nd Year</option>
+                    <option selected>3rd Year</option>
+                    <option>4th Year</option>
+                    <option>Graduate</option>
+                  </select>
+                </label>
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Term / Edition</span>
+                  <input id="input-term" type="text" placeholder="Fall 2026" class="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant">
+                </label>
+              </div>
+            </div>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Description &amp; topic summary <span class="text-light-error dark:text-dark-error">*</span></span>
+              <textarea id="input-description" rows="3" required placeholder="Summarize chapters covered, key problem sets, or exam topics included in this PDF..." class="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary"></textarea>
+              <span id="err-description" class="hidden font-body text-body-sm text-light-error dark:text-dark-error" data-design-text-token="body-sm">Add a brief description so peers know what is inside.</span>
+            </label>
+
+            <!-- 4. Visibility & Sharing Preferences -->
+            <div class="p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+              <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Visibility &amp; Sharing Preferences</span>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Campus visibility</span>
+                  <select id="input-visibility" onchange="updatePreviewMeta()" class="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+                    <option value="Campus-wide (westfield.edu)">Campus-wide (westfield.edu)</option>
+                    <option value="Department only">Department only</option>
+                    <option value="Course-specific">Course-specific (enrolled peers)</option>
+                  </select>
+                </label>
+
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Access permission</span>
+                  <select id="input-permission" onchange="updatePreviewMeta()" class="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+                    <option value="Downloadable">Downloadable (PDF + AI Tutor Q&amp;A)</option>
+                    <option value="View-only">View-only (In-browser reader)</option>
+                  </select>
+                </label>
+              </div>
+
+              <label class="inline-flex items-start gap-gutter-sm cursor-pointer">
+                <input id="input-integrity" type="checkbox" class="mt-1 rounded-sm border-light-outline dark:border-dark-outline text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">
+                  I confirm this material complies with Westfield University academic integrity guidelines and I have permission to share it.
+                </span>
+              </label>
+              <span id="err-integrity" class="hidden font-body text-body-sm text-light-error dark:text-dark-error" data-design-text-token="body-sm">Please confirm the academic integrity statement before publishing.</span>
+            </div>
+
+            <!-- Submit Actions -->
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+              <button type="button" onclick="setScreenState(&#39;empty&#39;)" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface hover:border-light-outline dark:hover:border-dark-outline font-label text-label-lg" data-design-text-token="label-lg">Reset Form</button>
+              <button id="publish-btn" type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container font-label text-label-lg transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">publish</span>
+                <span>Publish Resource</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Right Column: PDF Preview & Upload Feedback States -->
+        <aside aria-label="PDF preview and upload status" class="lg:col-span-5 flex flex-col gap-gutter-md">
+
+          <!-- Success Confirmation Card -->
+          <div id="feedback-success" class="hidden p-gutter-md rounded-lg bg-success-container text-on-success-container border border-success/30 flex flex-col gap-gutter-sm">
+            <div class="flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">check_circle</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-headline text-title-md" data-design-text-token="title-md">Resource Published to Catalog</span>
+                <span class="font-body text-body-sm" data-design-text-token="body-sm">
+                  Your PDF is live for verified westfield.edu students and indexed for AI Tutor Q&amp;A.
+                </span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+              <a href="#discover" class="px-gutter-md py-gutter-xs rounded bg-success text-on-success font-label text-label-md" data-design-text-token="label-md">View in Catalog</a>
+              <button type="button" onclick="setScreenState(&#39;empty&#39;)" class="px-gutter-md py-gutter-xs rounded border border-on-success-container/30 font-label text-label-md" data-design-text-token="label-md">Share Another</button>
+            </div>
+          </div>
+
+          <!-- Failed Upload Error Card -->
+          <div id="feedback-upload-error" class="hidden p-gutter-md rounded-lg bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container border border-light-error dark:border-dark-error flex flex-col gap-gutter-sm">
+            <div class="flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">cloud_off</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-headline text-title-md" data-design-text-token="title-md">Upload Failed</span>
+                <span class="font-body text-body-sm" data-design-text-token="body-sm">
+                  Connection interrupted at 42% while uploading Large_Textbook_Scan.pdf (29.4 MB). Ensure the file is under 25 MB and retry.
+                </span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+              <button type="button" onclick="setScreenState(&#39;uploading&#39;)" class="px-gutter-md py-gutter-xs rounded bg-light-error dark:bg-dark-error text-light-on-error dark:text-dark-on-error font-label text-label-md" data-design-text-token="label-md">Retry Upload</button>
+              <button type="button" onclick="setScreenState(&#39;empty&#39;)" class="px-gutter-md py-gutter-xs rounded border border-light-error/40 dark:border-dark-error/40 font-label text-label-md" data-design-text-token="label-md">Choose Different File</button>
+            </div>
+          </div>
+
+          <!-- Duplicate Resource Error Card -->
+          <div id="feedback-duplicate" class="hidden p-gutter-md rounded-lg bg-warning-container text-on-warning-container border border-warning/40 flex flex-col gap-gutter-sm">
+            <div class="flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">content_copy</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-headline text-title-md" data-design-text-token="title-md">Duplicate Resource Detected</span>
+                <span class="font-body text-body-sm" data-design-text-token="body-sm">
+                  An identical PDF (CS301_Algorithms_Midterm_Notes.pdf) was already shared by Maya Krishnan on Nov 18.
+                </span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+              <a href="#resource-detail" class="px-gutter-md py-gutter-xs rounded bg-warning text-on-warning font-label text-label-md" data-design-text-token="label-md">Open Existing Resource</a>
+              <button type="button" onclick="setScreenState(&#39;empty&#39;)" class="px-gutter-md py-gutter-xs rounded border border-on-warning-container/30 font-label text-label-md" data-design-text-token="label-md">Upload Different PDF</button>
+            </div>
+          </div>
+
+          <!-- PDF Preview Card -->
+          <div class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-title-md text-light-primary dark:text-dark-primary" aria-hidden="true">preview</span>
+                <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">PDF Preview</span>
+              </div>
+              <span id="preview-page-badge" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">No file loaded</span>
+            </div>
+
+            <!-- Empty Preview State -->
+            <div id="preview-empty" class="py-section px-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-dashed border-light-outline-variant dark:border-dark-outline-variant flex flex-col items-center text-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-display-lg-mobile text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">find_in_page</span>
+              <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">PDF preview will appear here</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-xs" data-design-text-token="body-sm">
+                Select or drop a PDF on the left to inspect its first page, file size, and catalog summary card.
+              </span>
+            </div>
+
+            <!-- Active PDF Page Preview -->
+            <div id="preview-loaded" class="hidden flex-col gap-gutter-md">
+              <div class="p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span id="preview-doc-type" class="px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Notes</span>
+                  <span id="preview-doc-course" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">CS 301 · Page 1 / 24</span>
+                </div>
+                <div class="p-gutter-md rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+                  <span id="preview-doc-title" class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">CS 301 Dynamic Programming &amp; Graph Algorithms</span>
+                  <span id="preview-doc-author" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">By Jordan A. · Computer Science · Fall 2026</span>
+                  <div class="pt-gutter-xs border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
+                    <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary" data-design-text-token="mono-sm">1. Optimal Substructure &amp; Memoization</span>
+                    <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">
+                      Recurrence relations for shortest paths, Bellman-Ford relaxation, and top-down vs. bottom-up DP state transitions with worked midterm examples.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Visibility & Permission Summary -->
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <div class="p-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Visibility</span>
+                  <span id="preview-visibility" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Campus-wide</span>
+                </div>
+                <div class="p-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Access</span>
+                  <span id="preview-permission" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Downloadable</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </aside>
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Navigation (Student) -->
+    <nav aria-label="Mobile primary" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-t border-light-outline-variant dark:border-dark-outline-variant px-gutter-xs py-gutter-xs grid grid-cols-5 gap-gutter-xs">
+      <a href="#discover" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">explore</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Discover</span>
+      </a>
+      <a href="#my-loans" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">book</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">My Loans</span>
+      </a>
+      <a href="#messages" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface relative">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">chat_bubble_outline</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Messages</span>
+      </a>
+      <a href="#ai-tutor" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">AI Tutor</span>
+      </a>
+      <a href="#analytics" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">bar_chart</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Analytics</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    let hasFile = false;
+
+    function syncResourceTypeCards() {
+      const options = document.querySelectorAll('.resource-type-option');
+      let selectedVal = 'Notes';
+      options.forEach((label) => {
+        const input = label.querySelector('input[type="radio"]');
+        const icon = label.querySelector('.material-symbols-outlined');
+        if (input && input.checked) {
+          selectedVal = input.value;
+          label.className = 'resource-type-option p-gutter-sm rounded-md border border-light-primary dark:border-dark-primary bg-light-surface-container-low dark:bg-dark-surface-container-low flex flex-col gap-gutter-xs cursor-pointer';
+          if (icon) icon.className = 'material-symbols-outlined text-title-md text-light-primary dark:text-dark-primary';
+        } else {
+          label.className = 'resource-type-option p-gutter-sm rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest flex flex-col gap-gutter-xs cursor-pointer';
+          if (icon) icon.className = 'material-symbols-outlined text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant';
+        }
+      });
+      const badge = document.getElementById('preview-doc-type');
+      if (badge) badge.textContent = selectedVal;
+    }
+
+    function updatePreviewMeta() {
+      const title = document.getElementById('input-title').value.trim() || 'CS 301 Dynamic Programming & Graph Algorithms';
+      const author = document.getElementById('input-author').value.trim() || 'Jordan A.';
+      const category = document.getElementById('input-category').value || 'Computer Science';
+      const course = document.getElementById('input-course').value.trim() || 'CS 301';
+      const visibility = document.getElementById('input-visibility').value;
+      const permission = document.getElementById('input-permission').value;
+
+      document.getElementById('preview-doc-title').textContent = title;
+      document.getElementById('preview-doc-author').textContent = 'By ' + author + ' · ' + category + ' · Fall 2026';
+      document.getElementById('preview-doc-course').textContent = course + ' · Page 1 / 24';
+      document.getElementById('preview-visibility').textContent = visibility.split(' (')[0];
+      document.getElementById('preview-permission').textContent = permission;
+    }
+
+    function clearValidationErrors() {
+      ['err-title', 'err-category', 'err-author', 'err-description', 'err-integrity', 'file-validation-error'].forEach((id) => {
+        document.getElementById(id).classList.add('hidden');
+      });
+    }
+
+    function setScreenState(state) {
+      clearValidationErrors();
+      ['feedback-success', 'feedback-upload-error', 'feedback-duplicate'].forEach((id) => {
+        document.getElementById(id).classList.add('hidden');
+      });
+
+      const stateIds = ['empty', 'uploading', 'success', 'upload-error', 'duplicate', 'validation'];
+      stateIds.forEach((id) => {
+        const btn = document.getElementById('state-btn-' + id);
+        if (!btn) return;
+        btn.className = id === state
+          ? 'px-gutter-sm py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm'
+          : 'px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-sm';
+      });
+
+      const fileCard = document.getElementById('selected-file-card');
+      const previewEmpty = document.getElementById('preview-empty');
+      const previewLoaded = document.getElementById('preview-loaded');
+      const pageBadge = document.getElementById('preview-page-badge');
+      const statusBadge = document.getElementById('upload-status-badge');
+      const progressBar = document.getElementById('upload-progress-bar');
+      const progressDetail = document.getElementById('upload-progress-detail');
+      const progressPct = document.getElementById('upload-progress-pct');
+
+      if (state === 'empty') {
+        hasFile = false;
+        fileCard.classList.add('hidden');
+        previewEmpty.classList.remove('hidden');
+        previewLoaded.classList.add('hidden');
+        previewLoaded.classList.remove('flex');
+        pageBadge.textContent = 'No file loaded';
+        document.getElementById('input-title').value = '';
+        document.getElementById('input-category').value = '';
+        document.getElementById('input-author').value = '';
+        document.getElementById('input-course').value = '';
+        document.getElementById('input-description').value = '';
+        document.getElementById('input-integrity').checked = false;
+        return;
+      }
+
+      if (state === 'validation') {
+        hasFile = false;
+        fileCard.classList.add('hidden');
+        previewEmpty.classList.remove('hidden');
+        previewLoaded.classList.add('hidden');
+        previewLoaded.classList.remove('flex');
+        pageBadge.textContent = 'Validation required';
+        document.getElementById('file-validation-text').textContent = 'Invalid file type or missing PDF: only .pdf files up to 25 MB are accepted.';
+        document.getElementById('file-validation-error').classList.remove('hidden');
+        document.getElementById('err-title').classList.remove('hidden');
+        document.getElementById('err-category').classList.remove('hidden');
+        document.getElementById('err-author').classList.remove('hidden');
+        document.getElementById('err-description').classList.remove('hidden');
+        document.getElementById('err-integrity').classList.remove('hidden');
+        return;
+      }
+
+      // Populated states: uploading, success, upload-error, duplicate
+      hasFile = true;
+      fileCard.classList.remove('hidden');
+      previewEmpty.classList.add('hidden');
+      previewLoaded.classList.remove('hidden');
+      previewLoaded.classList.add('flex');
+
+      document.getElementById('input-title').value = 'CS 301 Dynamic Programming & Graph Algorithms';
+      document.getElementById('input-category').value = 'Computer Science';
+      document.getElementById('input-author').value = 'Jordan A.';
+      document.getElementById('input-course').value = 'CS 301';
+      document.getElementById('input-description').value = 'Complete lecture notes covering dynamic programming recurrences, Bellman-Ford, and midterm practice problems.';
+      document.getElementById('input-integrity').checked = true;
+      updatePreviewMeta();
+
+      if (state === 'uploading') {
+        document.getElementById('file-name-display').textContent = 'CS301_Algorithms_Midterm_Notes.pdf';
+        document.getElementById('file-meta-display').textContent = '6.4 MB · 24 pages · PDF';
+        statusBadge.textContent = 'Uploading 64%';
+        statusBadge.className = 'px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-mono text-mono-sm tabular-nums';
+        progressBar.style.width = '64%';
+        progressBar.className = 'h-2 rounded-full bg-light-primary dark:bg-dark-primary';
+        progressDetail.textContent = '4.1 MB of 6.4 MB uploaded';
+        progressPct.textContent = '64%';
+        pageBadge.textContent = '24 pages · 6.4 MB';
+      } else if (state === 'success') {
+        document.getElementById('file-name-display').textContent = 'CS301_Algorithms_Midterm_Notes.pdf';
+        document.getElementById('file-meta-display').textContent = '6.4 MB · 24 pages · PDF';
+        statusBadge.textContent = 'Uploaded ✓';
+        statusBadge.className = 'px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-mono text-mono-sm tabular-nums';
+        progressBar.style.width = '100%';
+        progressBar.className = 'h-2 rounded-full bg-success';
+        progressDetail.textContent = '6.4 MB verified & indexed';
+        progressPct.textContent = '100%';
+        pageBadge.textContent = '24 pages · Published';
+        document.getElementById('feedback-success').classList.remove('hidden');
+      } else if (state === 'upload-error') {
+        document.getElementById('file-name-display').textContent = 'Large_Textbook_Scan.pdf';
+        document.getElementById('file-meta-display').textContent = '29.4 MB · Exceeds 25 MB limit';
+        statusBadge.textContent = 'Upload Failed';
+        statusBadge.className = 'px-gutter-sm py-gutter-xs rounded-full bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container font-mono text-mono-sm';
+        progressBar.style.width = '42%';
+        progressBar.className = 'h-2 rounded-full bg-light-error dark:bg-dark-error';
+        progressDetail.textContent = 'Upload interrupted at 42%';
+        progressPct.textContent = 'Failed';
+        pageBadge.textContent = 'Upload error';
+        document.getElementById('feedback-upload-error').classList.remove('hidden');
+      } else if (state === 'duplicate') {
+        document.getElementById('file-name-display').textContent = 'CS301_Algorithms_Midterm_Notes.pdf';
+        document.getElementById('file-meta-display').textContent = '6.4 MB · Checksum match found';
+        statusBadge.textContent = 'Duplicate Found';
+        statusBadge.className = 'px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-mono text-mono-sm';
+        progressBar.style.width = '100%';
+        progressBar.className = 'h-2 rounded-full bg-warning';
+        progressDetail.textContent = 'Matches existing catalog resource';
+        progressPct.textContent = '100%';
+        pageBadge.textContent = '24 pages · Duplicate';
+        document.getElementById('feedback-duplicate').classList.remove('hidden');
+      }
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      document.getElementById('pdf-dropzone').classList.add('border-light-primary', 'dark:border-dark-primary');
+    }
+
+    function handleDragLeave(e) {
+      e.preventDefault();
+      document.getElementById('pdf-dropzone').classList.remove('border-light-primary', 'dark:border-dark-primary');
+    }
+
+    function handleDrop(e) {
+      e.preventDefault();
+      handleDragLeave(e);
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) validateAndLoadFile(file);
+    }
+
+    function handleFileSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      if (file) validateAndLoadFile(file);
+    }
+
+    function validateAndLoadFile(file) {
+      clearValidationErrors();
+      if (!file.name.toLowerCase().endsWith('.pdf')) {
+        document.getElementById('file-validation-text').textContent = '"' + file.name + '" is not a PDF. Please upload a .pdf document.';
+        document.getElementById('file-validation-error').classList.remove('hidden');
+        return;
+      }
+      if (file.size > 25 * 1024 * 1024) {
+        setScreenState('upload-error');
+        return;
+      }
+      setScreenState('uploading');
+      const mb = (file.size / (1024 * 1024)).toFixed(1) || '1.2';
+      document.getElementById('file-name-display').textContent = file.name;
+      document.getElementById('file-meta-display').textContent = mb + ' MB · PDF';
+    }
+
+    function loadSamplePdf() {
+      setScreenState('uploading');
+    }
+
+    function clearSelectedFile() {
+      setScreenState('empty');
+    }
+
+    function handlePublish(e) {
+      e.preventDefault();
+      clearValidationErrors();
+      let valid = true;
+      if (!hasFile) {
+        document.getElementById('file-validation-text').textContent = 'Please select or drop a PDF file before publishing.';
+        document.getElementById('file-validation-error').classList.remove('hidden');
+        valid = false;
+      }
+      if (!document.getElementById('input-title').value.trim()) {
+        document.getElementById('err-title').classList.remove('hidden');
+        valid = false;
+      }
+      if (!document.getElementById('input-category').value) {
+        document.getElementById('err-category').classList.remove('hidden');
+        valid = false;
+      }
+      if (!document.getElementById('input-author').value.trim()) {
+        document.getElementById('err-author').classList.remove('hidden');
+        valid = false;
+      }
+      if (!document.getElementById('input-description').value.trim()) {
+        document.getElementById('err-description').classList.remove('hidden');
+        valid = false;
+      }
+      if (!document.getElementById('input-integrity').checked) {
+        document.getElementById('err-integrity').classList.remove('hidden');
+        valid = false;
+      }
+      if (valid) {
+        setScreenState('success');
+      }
+    }
+  </script>
+
+  <script>
+    (function initTheme() {
+      try {
+        const saved = localStorage.getItem("accesshub-theme");
+        if (saved === "dark") {
+          document.documentElement.classList.add("dark");
+        }
+      } catch (e) {}
+      const icon = document.getElementById("theme-toggle-icon");
+      const btn = document.getElementById("theme-toggle-btn");
+      const isDark = document.documentElement.classList.contains("dark");
+      if (icon) icon.textContent = isDark ? "light_mode" : "dark_mode";
+      if (btn) btn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+    })();
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle("dark");
+      try {
+        localStorage.setItem("accesshub-theme", isDark ? "dark" : "light");
+      } catch (e) {}
+      const icon = document.getElementById("theme-toggle-icon");
+      const btn = document.getElementById("theme-toggle-btn");
+      if (icon) icon.textContent = isDark ? "light_mode" : "dark_mode";
+      if (btn) btn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+    }
+  </script>
+
+
+</body></html>

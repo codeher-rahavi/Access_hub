@@ -1,0 +1,764 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AccessHub — Student Profile &amp; Account Settings</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#157347',
+        'on-success': '#FFFFFF',
+        'success-container': '#D1FAE5',
+        'on-success-container': '#065F46',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#004349',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F5C63',
+        'light-on-primary-container': '#CAF9FF',
+        'light-secondary': '#A23E18',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDBCF',
+        'light-on-secondary-container': '#6F2000',
+        'light-tertiary': '#5C310E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDCC6',
+        'light-on-tertiary-container': '#4E2504',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FAFA',
+        'light-on-background': '#191C1D',
+        'light-surface': '#F8FAFA',
+        'light-surface-dim': '#D8DADA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F4F4',
+        'light-surface-container': '#ECEEEE',
+        'light-surface-container-high': '#E6E8E8',
+        'light-surface-container-highest': '#E1E3E3',
+        'light-on-surface': '#191C1D',
+        'light-surface-variant': '#DBE4E5',
+        'light-on-surface-variant': '#3F484A',
+        'light-outline': '#6F797A',
+        'light-outline-variant': '#BFC8C9',
+        'light-inverse-surface': '#2E3131',
+        'light-inverse-on-surface': '#EFF1F1',
+        'light-inverse-primary': '#90D1D9',
+        'dark-primary': '#90D1D9',
+        'dark-on-primary': '#00363B',
+        'dark-primary-container': '#0F5C63',
+        'dark-on-primary-container': '#CAF9FF',
+        'dark-secondary': '#FFB59C',
+        'dark-on-secondary': '#5C1900',
+        'dark-secondary-container': '#852A03',
+        'dark-on-secondary-container': '#FFDBCF',
+        'dark-tertiary': '#FCB88B',
+        'dark-on-tertiary': '#4E2504',
+        'dark-tertiary-container': '#784723',
+        'dark-on-tertiary-container': '#FFDCC6',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111414',
+        'dark-on-background': '#E1E3E3',
+        'dark-surface': '#111414',
+        'dark-surface-dim': '#111414',
+        'dark-surface-bright': '#363A3A',
+        'dark-surface-container-lowest': '#0B0F0F',
+        'dark-surface-container-low': '#191C1D',
+        'dark-surface-container': '#1D2021',
+        'dark-surface-container-high': '#272B2B',
+        'dark-surface-container-highest': '#323536',
+        'dark-on-surface': '#E1E3E3',
+        'dark-surface-variant': '#3F484A',
+        'dark-on-surface-variant': '#BFC8C9',
+        'dark-outline': '#899294',
+        'dark-outline-variant': '#3F484A',
+        'dark-inverse-surface': '#E1E3E3',
+        'dark-inverse-on-surface': '#2E3131',
+        'dark-inverse-primary': '#21676F',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-light-surface dark:bg-dark-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top App Shell Header (Student) -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg h-16 flex items-center justify-between gap-gutter-sm sm:gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <a href="#discover" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary rounded min-w-0">
+            <span class="w-9 h-9 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">school</span>
+            </span>
+            <div class="flex flex-col min-w-0">
+              <span class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface leading-none" data-design-text-token="title-lg">AccessHub</span>
+              <span class="hidden sm:inline font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">westfield.edu · Verified</span>
+            </div>
+          </a>
+
+          <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-xs ml-gutter-lg">
+            <a href="#discover" class="shrink-0 px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low font-label text-label-lg transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">Discover</a>
+            <a href="#my-loans" class="shrink-0 px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low font-label text-label-lg transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">My Loans</a>
+            <a href="#messages" class="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low font-label text-label-lg transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg">Messages</span>
+              <span class="px-gutter-xs rounded-full bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">2</span>
+            </a>
+            <a href="#ai-tutor" class="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low font-label text-label-lg transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-label-lg text-light-primary dark:text-dark-primary" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-lg">AI Tutor</span>
+            </a>
+            <a href="#analytics" class="shrink-0 px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low font-label text-label-lg transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">Analytics</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-xs sm:gap-gutter-sm shrink-0">
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" aria-label="Share Resource" class="shrink-0 inline-flex items-center justify-center gap-gutter-sm w-10 h-10 sm:w-auto sm:h-auto sm:px-gutter-md sm:py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">upload_file</span>
+            <span class="hidden sm:inline font-label text-label-lg" data-design-text-token="label-lg">Share Resource</span>
+          </button>
+          <button id="theme-toggle-btn" type="button" onclick="toggleTheme()" aria-label="Switch to dark theme" class="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:border-light-outline dark:hover:border-dark-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary transition-colors duration-state-change ease-state-change">
+            <span id="theme-toggle-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">dark_mode</span>
+          </button>
+          <button type="button" aria-label="Student profile Jordan A." class="flex items-center gap-gutter-xs sm:gap-gutter-sm p-gutter-xs sm:pl-gutter-xs sm:pr-gutter-sm sm:py-gutter-xs rounded-full bg-light-primary-container dark:bg-dark-primary-container border border-light-primary dark:border-dark-primary shrink-0">
+            <span class="w-7 h-7 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary inline-flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">JA</span>
+            <span class="hidden sm:inline font-label text-label-md text-light-on-primary-container dark:text-dark-on-primary-container" data-design-text-token="label-md">Jordan A.</span>
+            <span class="hidden md:inline font-mono text-mono-sm text-light-on-primary-container dark:text-dark-on-primary-container tabular-nums" data-design-text-token="mono-sm">4.9 ★</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg pt-gutter-lg pb-24 md:pb-gutter-xl flex flex-col gap-gutter-lg">
+
+      <!-- Page Header & Interactive State Switcher -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">Student Profile &amp; Account Settings</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">
+            Manage your verified campus identity, contact details, reputation standing, theme, and notification preferences.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-xs p-gutter-xs rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant self-start lg:self-auto">
+          <span class="px-gutter-xs font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">State:</span>
+          <button type="button" id="state-btn-view" onclick="setProfileState(&#39;view&#39;)" class="px-gutter-sm py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm" data-design-text-token="label-sm">View</button>
+          <button type="button" id="state-btn-edit" onclick="setProfileState(&#39;edit&#39;)" class="px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-sm" data-design-text-token="label-sm">Edit Profile</button>
+          <button type="button" id="state-btn-saved" onclick="setProfileState(&#39;saved&#39;)" class="px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-sm" data-design-text-token="label-sm">Saved</button>
+          <button type="button" id="state-btn-error" onclick="setProfileState(&#39;error&#39;)" class="px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-sm" data-design-text-token="label-sm">Error</button>
+          <button type="button" id="state-btn-signout" onclick="setProfileState(&#39;signout&#39;)" class="px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-sm" data-design-text-token="label-sm">Sign Out Dialog</button>
+        </div>
+      </div>
+
+      <!-- Two-Column Profile & Settings Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+        <!-- Left Column: Identity Card & Reputation Summary -->
+        <aside aria-label="Student identity and reputation" class="lg:col-span-4 flex flex-col gap-gutter-md">
+
+          <!-- Student Identity Card -->
+          <section class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-md">
+                <div class="w-16 h-16 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container inline-flex items-center justify-center font-headline text-headline-md shrink-0" data-design-text-token="headline-md">JA</div>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <h2 id="card-student-name" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Jordan Alvarez</h2>
+                  <span class="inline-flex self-start items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">
+                    <span class="material-symbols-outlined text-label-md" aria-hidden="true">verified</span>
+                    <span>Verified Student</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Student ID</span>
+                <span class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-md">WFU-2024-8841</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Institutional Email</span>
+                <span class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface break-all" data-design-text-token="mono-sm">j.alvarez@westfield.edu</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Department</span>
+                <span id="card-department" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-sm">Computer Science</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Academic Year</span>
+                <span id="card-year" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-sm">3rd Year</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Phone</span>
+                <span id="card-phone" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">+1 (555) 234-8910</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Pickup Spot</span>
+                <span id="card-pickup" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-sm">Engineering Quad</span>
+              </div>
+            </div>
+
+            <button type="button" onclick="setProfileState(&#39;edit&#39;)" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:border-light-outline dark:hover:border-dark-outline font-label text-label-lg transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+              <span>Edit Profile</span>
+            </button>
+          </section>
+
+          <!-- Reputation & Rating Summary Card -->
+          <section class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Reputation Summary</h2>
+              <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">Top 5% Peer</span>
+            </div>
+
+            <div class="p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Overall Reputation</span>
+                <span class="font-headline text-headline-lg text-light-primary dark:text-dark-primary tabular-nums" data-design-text-token="headline-lg">4.9 ★</span>
+              </div>
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-right tabular-nums" data-design-text-token="body-sm">Based on 32<br>completed loans</span>
+            </div>
+
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between font-label text-label-md">
+                  <span class="text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Resource Condition</span>
+                  <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary tabular-nums" data-design-text-token="mono-sm">4.9 / 5.0 · 100% Good+</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-container dark:bg-dark-surface-container">
+                  <div class="h-2 rounded-full bg-light-primary dark:bg-dark-primary" style="width: 98%;"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between font-label text-label-md">
+                  <span class="text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Return Punctuality</span>
+                  <span class="font-mono text-mono-sm text-success dark:text-success-container tabular-nums" data-design-text-token="mono-sm">4.9 / 5.0 · 18/18 On-Time</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-container dark:bg-dark-surface-container">
+                  <div class="h-2 rounded-full bg-success" style="width: 98%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <a href="#analytics" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary dark:text-dark-primary hover:underline self-start" data-design-text-token="label-md">
+              <span>View full rating history</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </section>
+
+        </aside>
+
+        <!-- Right Column: Account Stats, Profile Form, Preferences, Security -->
+        <div class="lg:col-span-8 flex flex-col gap-gutter-lg">
+
+          <!-- Account Statistics (4 Cards) -->
+          <section aria-label="Account statistics" class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md">
+            <div class="p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Resources Shared</span>
+              <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-md">14</span>
+              <span class="font-body text-body-sm text-light-primary dark:text-dark-primary" data-design-text-token="body-sm">8 PDFs · 6 Physical</span>
+            </div>
+            <div class="p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Resources Borrowed</span>
+              <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-md">18</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">1 active loan</span>
+            </div>
+            <div class="p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Successful Returns</span>
+              <span class="font-headline text-headline-md text-success dark:text-success-container tabular-nums" data-design-text-token="headline-md">18</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-sm">100% on-time</span>
+            </div>
+            <div class="p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Average Rating</span>
+              <span class="font-headline text-headline-md text-light-secondary dark:text-dark-secondary tabular-nums" data-design-text-token="headline-md">4.9 ★</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-sm">32 peer reviews</span>
+            </div>
+          </section>
+
+          <!-- Feedback Banners -->
+          <div id="banner-success" class="hidden p-gutter-md rounded-md bg-success-container text-on-success-container border border-success/30 flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">check_circle</span>
+            <span id="banner-success-text" class="font-label text-label-md" data-design-text-token="label-md">Profile and account preferences saved successfully.</span>
+          </div>
+
+          <div id="banner-error" class="hidden p-gutter-md rounded-md bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container border border-light-error dark:border-dark-error flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">error</span>
+            <span id="banner-error-text" class="font-label text-label-md" data-design-text-token="label-md">Could not save profile changes. Fix the highlighted fields below and try again.</span>
+          </div>
+
+          <!-- Profile Details & Edit Profile Form -->
+          <section class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Personal &amp; Academic Details</h2>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Verified institutional fields cannot be changed directly.</span>
+              </div>
+              <button id="toggle-edit-btn" type="button" onclick="toggleEditMode()" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:border-light-outline dark:hover:border-dark-outline font-label text-label-md" data-design-text-token="label-md">Edit Details</button>
+            </div>
+
+            <form id="profile-form" novalidate onsubmit="saveProfile(event)" class="flex flex-col gap-gutter-md">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Full name <span class="text-light-error dark:text-dark-error">*</span></span>
+                  <input id="input-name" type="text" value="Jordan Alvarez" disabled class="profile-editable w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low font-body text-body-md text-light-on-surface dark:text-dark-on-surface disabled:opacity-80">
+                  <span id="err-name" class="hidden font-body text-body-sm text-light-error dark:text-dark-error" data-design-text-token="body-sm">Full name is required.</span>
+                </label>
+
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Student ID (Verified)</span>
+                  <input type="text" value="WFU-2024-8841" readonly class="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container font-mono text-mono-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                </label>
+
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Institutional email (Verified)</span>
+                  <input type="email" value="j.alvarez@westfield.edu" readonly class="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container font-mono text-mono-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                </label>
+
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Contact phone <span class="text-light-error dark:text-dark-error">*</span></span>
+                  <input id="input-phone" type="tel" value="+1 (555) 234-8910" disabled class="profile-editable w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface disabled:opacity-80">
+                  <span id="err-phone" class="hidden font-body text-body-sm text-light-error dark:text-dark-error" data-design-text-token="body-sm">Enter a valid campus or mobile phone number.</span>
+                </label>
+
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Department</span>
+                  <select id="input-dept" disabled class="profile-editable w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low font-body text-body-md text-light-on-surface dark:text-dark-on-surface disabled:opacity-80">
+                    <option selected>Computer Science</option>
+                    <option>Mathematics</option>
+                    <option>Biology &amp; Chemistry</option>
+                    <option>Economics</option>
+                    <option>Electrical Engineering</option>
+                  </select>
+                </label>
+
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Academic year</span>
+                  <select id="input-year" disabled class="profile-editable w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low font-body text-body-md text-light-on-surface dark:text-dark-on-surface disabled:opacity-80">
+                    <option>1st Year</option>
+                    <option>2nd Year</option>
+                    <option selected>3rd Year</option>
+                    <option>4th Year</option>
+                    <option>Graduate</option>
+                  </select>
+                </label>
+              </div>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Preferred campus handover location</span>
+                <input id="input-pickup" type="text" value="Engineering Quad — North Atrium" disabled class="profile-editable w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low font-body text-body-md text-light-on-surface dark:text-dark-on-surface disabled:opacity-80">
+              </label>
+
+              <div id="profile-save-actions" class="hidden flex-wrap items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+                <button type="button" onclick="setProfileState(&#39;view&#39;)" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface font-label text-label-lg" data-design-text-token="label-lg">Cancel</button>
+                <button type="submit" class="px-gutter-lg py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container font-label text-label-lg" data-design-text-token="label-lg">Save Changes</button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Account Preferences & Notification Settings -->
+          <section class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Preferences &amp; Notifications</h2>
+
+            <!-- Theme Preference: Light, Dark, System -->
+            <div class="p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Theme preference</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Choose Light, Dark, or follow your device System setting.</span>
+              </div>
+              <div role="radiogroup" aria-label="Theme preference" class="inline-flex p-gutter-xs rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant self-start sm:self-auto">
+                <button type="button" id="pref-theme-light" onclick="setThemePreference(&#39;light&#39;)" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md" data-design-text-token="label-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">light_mode</span>
+                  <span>Light</span>
+                </button>
+                <button type="button" id="pref-theme-dark" onclick="setThemePreference(&#39;dark&#39;)" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md" data-design-text-token="label-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">dark_mode</span>
+                  <span>Dark</span>
+                </button>
+                <button type="button" id="pref-theme-system" onclick="setThemePreference(&#39;system&#39;)" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md" data-design-text-token="label-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">desktop_windows</span>
+                  <span>System</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Notification Toggles -->
+            <div class="flex flex-col divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+              <label class="py-gutter-sm flex items-center justify-between gap-gutter-md cursor-pointer">
+                <div class="flex flex-col">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Borrow requests &amp; handover updates</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Instant alerts when a peer requests or confirms a resource handover.</span>
+                </div>
+                <input type="checkbox" checked class="rounded-sm border-light-outline dark:border-dark-outline text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+              </label>
+
+              <label class="py-gutter-sm flex items-center justify-between gap-gutter-md cursor-pointer">
+                <div class="flex flex-col">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Return due-date reminders</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Notify 48 hours and 24 hours before an agreed return deadline.</span>
+                </div>
+                <input type="checkbox" checked class="rounded-sm border-light-outline dark:border-dark-outline text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+              </label>
+
+              <label class="py-gutter-sm flex items-center justify-between gap-gutter-md cursor-pointer">
+                <div class="flex flex-col">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">In-app messaging notifications</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Email digest for unread messages from lenders or borrowers.</span>
+                </div>
+                <input type="checkbox" checked class="rounded-sm border-light-outline dark:border-dark-outline text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary">
+              </label>
+            </div>
+          </section>
+
+          <!-- Security: Change Password & Sign Out -->
+          <section class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Security &amp; Session</h2>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Update your AccessHub password or sign out of this browser session.</span>
+              </div>
+              <button type="button" onclick="togglePasswordForm()" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:border-light-outline dark:hover:border-dark-outline font-label text-label-md" data-design-text-token="label-md">Change Password</button>
+            </div>
+
+            <!-- Collapsible Change Password Form -->
+            <form id="password-form" novalidate onsubmit="savePassword(event)" class="hidden p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex-col gap-gutter-md">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Current password</span>
+                  <input id="pw-current" type="password" placeholder="••••••••" class="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+                </label>
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">New password</span>
+                  <input id="pw-new" type="password" placeholder="Min 8 characters" class="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+                </label>
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Confirm password</span>
+                  <input id="pw-confirm" type="password" placeholder="Re-enter password" class="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+                </label>
+              </div>
+              <span id="err-password" class="hidden font-body text-body-sm text-light-error dark:text-dark-error" data-design-text-token="body-sm">Passwords must match and be at least 8 characters.</span>
+              <div class="flex items-center justify-end gap-gutter-sm">
+                <button type="button" onclick="togglePasswordForm()" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md" data-design-text-token="label-md">Cancel</button>
+                <button type="submit" class="px-gutter-md py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md" data-design-text-token="label-md">Update Password</button>
+              </div>
+            </form>
+
+            <!-- Sign Out Row -->
+            <div class="pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Sign out of AccessHub</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">You will need your institutional email and password to sign back in.</span>
+              </div>
+              <button type="button" onclick="openSignOutDialog()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-error dark:border-dark-error text-light-error dark:text-dark-error hover:bg-light-error-container dark:hover:bg-dark-error-container font-label text-label-lg transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+                <span>Sign Out</span>
+              </button>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </main>
+
+    <!-- Sign Out Confirmation Dialog -->
+    <div id="signout-dialog" role="dialog" aria-modal="true" aria-labelledby="signout-dialog-title" class="hidden fixed inset-0 z-50 bg-light-on-surface/50 dark:bg-dark-surface-container-lowest/75 flex items-center justify-center p-gutter-md">
+      <div class="w-full max-w-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-start gap-gutter-sm">
+          <span class="w-10 h-10 rounded-full bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">logout</span>
+          </span>
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 id="signout-dialog-title" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Sign out of AccessHub?</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">
+              Any unsaved profile edits will be lost. Your active loans, messages, and saved PDFs remain intact.
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <button type="button" onclick="closeSignOutDialog()" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface font-label text-label-lg" data-design-text-token="label-lg">Stay Signed In</button>
+          <a href="#sign-in" class="px-gutter-md py-gutter-sm rounded bg-light-error dark:bg-dark-error text-light-on-error dark:text-dark-on-error font-label text-label-lg" data-design-text-token="label-lg">Confirm Sign Out</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Bottom Navigation (Student) -->
+    <nav aria-label="Mobile primary" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-t border-light-outline-variant dark:border-dark-outline-variant px-gutter-xs py-gutter-xs grid grid-cols-5 gap-gutter-xs">
+      <a href="#discover" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">explore</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Discover</span>
+      </a>
+      <a href="#my-loans" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">book</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">My Loans</span>
+      </a>
+      <a href="#messages" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface relative">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">chat_bubble_outline</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Messages</span>
+      </a>
+      <a href="#ai-tutor" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">AI Tutor</span>
+      </a>
+      <a href="#analytics" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">bar_chart</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Analytics</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    let isEditing = false;
+
+    function setEditable(editable) {
+      isEditing = editable;
+      document.querySelectorAll('.profile-editable').forEach((el) => {
+        el.disabled = !editable;
+        if (editable) {
+          el.classList.remove('bg-light-surface-container-low', 'dark:bg-dark-surface-container-low');
+          el.classList.add('bg-light-surface-container-lowest', 'dark:bg-dark-surface-container-lowest');
+        } else {
+          el.classList.add('bg-light-surface-container-low', 'dark:bg-dark-surface-container-low');
+          el.classList.remove('bg-light-surface-container-lowest', 'dark:bg-dark-surface-container-lowest');
+        }
+      });
+      const actions = document.getElementById('profile-save-actions');
+      actions.classList.toggle('hidden', !editable);
+      actions.classList.toggle('flex', editable);
+      document.getElementById('toggle-edit-btn').textContent = editable ? 'Editing...' : 'Edit Details';
+    }
+
+    function toggleEditMode() {
+      setProfileState(isEditing ? 'view' : 'edit');
+    }
+
+    function setProfileState(state) {
+      ['view', 'edit', 'saved', 'error', 'signout'].forEach((id) => {
+        const btn = document.getElementById('state-btn-' + id);
+        if (!btn) return;
+        btn.className = id === state
+          ? 'px-gutter-sm py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm'
+          : 'px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-sm';
+      });
+
+      document.getElementById('banner-success').classList.add('hidden');
+      document.getElementById('banner-error').classList.add('hidden');
+      document.getElementById('err-name').classList.add('hidden');
+      document.getElementById('err-phone').classList.add('hidden');
+      closeSignOutDialog();
+
+      if (state === 'view') {
+        document.getElementById('input-name').value = 'Jordan Alvarez';
+        document.getElementById('input-phone').value = '+1 (555) 234-8910';
+        setEditable(false);
+      } else if (state === 'edit') {
+        setEditable(true);
+      } else if (state === 'saved') {
+        setEditable(false);
+        document.getElementById('banner-success-text').textContent = 'Profile and account preferences saved successfully.';
+        document.getElementById('banner-success').classList.remove('hidden');
+      } else if (state === 'error') {
+        setEditable(true);
+        document.getElementById('input-name').value = '';
+        document.getElementById('input-phone').value = '123';
+        document.getElementById('err-name').classList.remove('hidden');
+        document.getElementById('err-phone').classList.remove('hidden');
+        document.getElementById('banner-error').classList.remove('hidden');
+      } else if (state === 'signout') {
+        setEditable(false);
+        openSignOutDialog();
+      }
+    }
+
+    function saveProfile(e) {
+      e.preventDefault();
+      document.getElementById('err-name').classList.add('hidden');
+      document.getElementById('err-phone').classList.add('hidden');
+      document.getElementById('banner-error').classList.add('hidden');
+
+      const name = document.getElementById('input-name').value.trim();
+      const phone = document.getElementById('input-phone').value.trim();
+      let valid = true;
+
+      if (!name) {
+        document.getElementById('err-name').classList.remove('hidden');
+        valid = false;
+      }
+      if (phone.length < 7) {
+        document.getElementById('err-phone').classList.remove('hidden');
+        valid = false;
+      }
+
+      if (!valid) {
+        document.getElementById('banner-error').classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('card-student-name').textContent = name;
+      document.getElementById('card-phone').textContent = phone;
+      document.getElementById('card-department').textContent = document.getElementById('input-dept').value;
+      document.getElementById('card-year').textContent = document.getElementById('input-year').value;
+      document.getElementById('card-pickup').textContent = document.getElementById('input-pickup').value.trim() || 'Engineering Quad';
+      setProfileState('saved');
+    }
+
+    function togglePasswordForm() {
+      const form = document.getElementById('password-form');
+      form.classList.toggle('hidden');
+      form.classList.toggle('flex');
+    }
+
+    function savePassword(e) {
+      e.preventDefault();
+      const pwNew = document.getElementById('pw-new').value;
+      const pwConfirm = document.getElementById('pw-confirm').value;
+      const err = document.getElementById('err-password');
+      err.classList.add('hidden');
+
+      if (pwNew.length < 8 || pwNew !== pwConfirm) {
+        err.classList.remove('hidden');
+        return;
+      }
+      togglePasswordForm();
+      document.getElementById('banner-success-text').textContent = 'Password updated successfully.';
+      document.getElementById('banner-success').classList.remove('hidden');
+    }
+
+    function openSignOutDialog() {
+      document.getElementById('signout-dialog').classList.remove('hidden');
+    }
+
+    function closeSignOutDialog() {
+      document.getElementById('signout-dialog').classList.add('hidden');
+    }
+
+    function setThemePreference(pref) {
+      ['light', 'dark', 'system'].forEach((p) => {
+        const btn = document.getElementById('pref-theme-' + p);
+        if (!btn) return;
+        btn.className = p === pref
+          ? 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md'
+          : 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md';
+      });
+
+      const useDark = pref === 'dark' || (pref === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', useDark);
+      try {
+        localStorage.setItem('accesshub-theme', pref === 'system' ? (useDark ? 'dark' : 'light') : pref);
+      } catch (e) {}
+      const icon = document.getElementById('theme-toggle-icon');
+      const btn = document.getElementById('theme-toggle-btn');
+      if (icon) icon.textContent = useDark ? 'light_mode' : 'dark_mode';
+      if (btn) btn.setAttribute('aria-label', useDark ? 'Switch to light theme' : 'Switch to dark theme');
+    }
+  </script>
+
+  <script>
+    (function initTheme() {
+      let saved = null;
+      try {
+        saved = localStorage.getItem("accesshub-theme");
+      } catch (e) {}
+      if (saved === "dark") {
+        document.documentElement.classList.add("dark");
+      }
+      const icon = document.getElementById("theme-toggle-icon");
+      const btn = document.getElementById("theme-toggle-btn");
+      const isDark = document.documentElement.classList.contains("dark");
+      if (icon) icon.textContent = isDark ? "light_mode" : "dark_mode";
+      if (btn) btn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+      if (typeof setThemePreference === "function") {
+        setThemePreference(isDark ? "dark" : "light");
+      }
+    })();
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle("dark");
+      try {
+        localStorage.setItem("accesshub-theme", isDark ? "dark" : "light");
+      } catch (e) {}
+      const icon = document.getElementById("theme-toggle-icon");
+      const btn = document.getElementById("theme-toggle-btn");
+      if (icon) icon.textContent = isDark ? "light_mode" : "dark_mode";
+      if (btn) btn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+      if (typeof setThemePreference === "function") {
+        setThemePreference(isDark ? "dark" : "light");
+      }
+    }
+  </script>
+
+
+</body></html>
