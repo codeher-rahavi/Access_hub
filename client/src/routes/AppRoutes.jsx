@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { ProtectedRoute } from '../components/auth/ProtectedRoute'
 import { ManagerLayout } from '../components/layout/ManagerLayout'
 import { StudentLayout } from '../components/layout/StudentLayout'
 import AiTutor from '../pages/ai/AiTutor'
@@ -21,55 +22,75 @@ import ShareResource from '../pages/resources/ShareResource'
 import ShareUploadResource from '../pages/resources/ShareUploadResource'
 import ReputationAnalytics from '../pages/student/ReputationAnalytics'
 import StudentProfile from '../pages/student/StudentProfile'
+import { useAuth } from './hooks/useAuth'
 
-// Note: AuthLayout is imported by SignIn and SignUp directly and also supports <Outlet />
-// for nested auth routes as additional auth screens are converted.
+function HomeEntry() {
+  const { isAuthReady, isAuthenticated, user } = useAuth()
+
+  if (!isAuthReady) {
+    return null
+  }
+
+  if (isAuthenticated && user) {
+    return (
+      <Navigate
+        to={user.role === 'manager' ? '/manager/overview' : '/discover'}
+        replace
+      />
+    )
+  }
+
+  return <SignIn />
+}
 
 export function AppRoutes() {
   return (
     <Routes>
-      {/* Auth Routes */}
-      <Route path="/" element={<SignIn />} />
+      {/* Public Authentication Routes */}
+      <Route path="/" element={<HomeEntry />} />
       <Route path="/sign-in" element={<SignIn />} />
       <Route path="/sign-up" element={<SignUp />} />
       <Route path="/verify-otp" element={<VerifyOtp />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
 
-      {/* Student Portal Routes (nested under StudentLayout) */}
-      <Route element={<StudentLayout />}>
-        <Route path="/discover" element={<ResourceDiscovery />} />
-        <Route path="/resources/:id" element={<ResourceDetail />} />
-        <Route path="/share" element={<ShareResource />} />
-        <Route path="/share/upload" element={<ShareUploadResource />} />
-        <Route path="/resources/:id/borrow" element={<BorrowRequest />} />
-        <Route path="/my-loans" element={<MyLoans />} />
-        <Route path="/loans/:id" element={<BorrowingDetails />} />
-        <Route path="/messages" element={<InAppMessaging />} />
-        <Route path="/profile" element={<StudentProfile />} />
-        <Route path="/ai-tutor" element={<AiTutor />} />
-        <Route path="/resources/:id/read" element={<PdfWorkspace />} />
-        <Route path="/analytics" element={<ReputationAnalytics />} />
+      {/* Protected Student Portal Routes */}
+      <Route element={<ProtectedRoute allowedRoles={['student']} />}>
+        <Route element={<StudentLayout />}>
+          <Route path="/discover" element={<ResourceDiscovery />} />
+          <Route path="/resources/:id" element={<ResourceDetail />} />
+          <Route path="/share" element={<ShareResource />} />
+          <Route path="/share/upload" element={<ShareUploadResource />} />
+          <Route path="/resources/:id/borrow" element={<BorrowRequest />} />
+          <Route path="/my-loans" element={<MyLoans />} />
+          <Route path="/loans/:id" element={<BorrowingDetails />} />
+          <Route path="/messages" element={<InAppMessaging />} />
+          <Route path="/profile" element={<StudentProfile />} />
+          <Route path="/ai-tutor" element={<AiTutor />} />
+          <Route path="/resources/:id/read" element={<PdfWorkspace />} />
+          <Route path="/analytics" element={<ReputationAnalytics />} />
+        </Route>
       </Route>
 
-      {/* Manager Console Routes (nested under ManagerLayout) — frontend preview */}
-      <Route
-        path="/manager"
-        element={
-          <ManagerLayout
-            manager={{ initials: 'DR', name: 'Dr. R. Vance' }}
-            pendingResourcesCount={3}
-            openDisputesCount={3}
-          />
-        }
-      >
-        <Route index element={<Navigate to="/manager/overview" replace />} />
-        <Route path="overview" element={<ManagerOverview />} />
-        <Route path="users" element={<ManagerModeration defaultTab="users" />} />
-        <Route path="resources" element={<ManagerModeration defaultTab="resources" />} />
-        <Route path="disputes" element={<ManagerModeration defaultTab="disputes" />} />
-        <Route path="ratings" element={<ManagerRatingsSettings defaultTab="ratings" />} />
-        <Route path="audit-log" element={<ManagerAuditLog />} />
-        <Route path="settings" element={<ManagerRatingsSettings defaultTab="settings" />} />
+      {/* Protected Manager Console Routes */}
+      <Route element={<ProtectedRoute allowedRoles={['manager']} />}>
+        <Route
+          path="/manager"
+          element={
+            <ManagerLayout
+              pendingResourcesCount={3}
+              openDisputesCount={3}
+            />
+          }
+        >
+          <Route index element={<Navigate to="/manager/overview" replace />} />
+          <Route path="overview" element={<ManagerOverview />} />
+          <Route path="users" element={<ManagerModeration defaultTab="users" />} />
+          <Route path="resources" element={<ManagerModeration defaultTab="resources" />} />
+          <Route path="disputes" element={<ManagerModeration defaultTab="disputes" />} />
+          <Route path="ratings" element={<ManagerRatingsSettings defaultTab="ratings" />} />
+          <Route path="audit-log" element={<ManagerAuditLog />} />
+          <Route path="settings" element={<ManagerRatingsSettings defaultTab="settings" />} />
+        </Route>
       </Route>
 
       <Route path="*" element={<Navigate to="/sign-in" replace />} />

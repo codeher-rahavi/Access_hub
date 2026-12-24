@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../routes/hooks/useAuth'
+import { useToast } from '../../routes/hooks/useToast'
 import { ThemeToggle } from '../common/ThemeToggle'
 
 const MANAGER_SIDEBAR_ITEMS = [
@@ -19,13 +21,44 @@ const MANAGER_MOBILE_ITEMS = [
   { to: '/manager/settings', label: 'Settings', icon: 'settings' },
 ]
 
+function getManagerInitials(name) {
+  if (typeof name !== 'string' || !name.trim()) return 'MG'
+  const parts = name.trim().split(/\s+/)
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+}
+
 export function ManagerLayout({
   children,
-  manager = { initials: 'MG', name: 'Manager' },
+  manager: managerOverride,
   pendingResourcesCount = 0,
   openDisputesCount = 0,
 }) {
+  const navigate = useNavigate()
+  const { user, logout } = useAuth()
+  const { showToast } = useToast()
+
+  const manager = user
+    ? {
+        initials: getManagerInitials(user.fullName),
+        name: user.fullName || 'Manager',
+      }
+    : managerOverride || { initials: 'MG', name: 'Manager' }
+
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
+
+  async function handleSignOut() {
+    if (isLoggingOut) return
+    setIsLoggingOut(true)
+    try {
+      await logout()
+      showToast('Signed out successfully.', { tone: 'info' })
+      navigate('/sign-in', { replace: true })
+    } finally {
+      setIsLoggingOut(false)
+    }
+  }
 
   useEffect(() => {
     if (!mobileSidebarOpen) return undefined
@@ -146,6 +179,19 @@ export function ManagerLayout({
               </span>
               <span className="hidden sm:inline font-label text-label-md">{manager.name}</span>
             </div>
+
+            <button
+              type="button"
+              onClick={handleSignOut}
+              disabled={isLoggingOut}
+              aria-label="Sign out"
+              title="Sign out"
+              className="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-highest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline hover:text-light-error dark:hover:text-dark-error disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-inverse-primary dark:focus-visible:ring-dark-primary shrink-0"
+            >
+              <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                logout
+              </span>
+            </button>
           </div>
         </div>
       </header>

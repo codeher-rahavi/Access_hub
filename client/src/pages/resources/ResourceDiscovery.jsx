@@ -1,193 +1,316 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { AlertBanner } from '../../components/common/AlertBanner'
 import { Button } from '../../components/common/Button'
 import { EmptyState } from '../../components/common/EmptyState'
-import { Modal } from '../../components/common/Modal'
+import { ProtectedCoverImage } from '../../components/common/ProtectedCoverImage'
 import { SearchInput } from '../../components/common/SearchInput'
+import { SkeletonCard } from '../../components/common/SkeletonCard'
 import { StatusChip } from '../../components/common/StatusChip'
-import { Toast } from '../../components/common/Toast'
+import { useAuth } from '../../routes/hooks/useAuth'
 import {
-  getMockResources,
-  RESOURCE_ACADEMIC_YEARS,
+  ACADEMIC_YEAR_BUCKETS,
+  AVAILABILITY_STATUSES,
+  DIGITAL_RESOURCE_TYPES,
+  PHYSICAL_RESOURCE_TYPES,
   RESOURCE_DEPARTMENTS,
-} from '../../routes/services/resourcesService'
+  RESOURCE_TYPES,
+  formatAvailabilityBadge,
+  formatFileSize,
+  getResourceTypeIcon,
+  getResources,
+  getUserInitials,
+} from '../../routes/services/resourceService'
 
-function ResourceCoverThumb({ src, alt }) {
-  const [imgFailed, setImgFailed] = useState(false)
+const DEFAULT_PAGE_LIMIT = 12
 
-  if (!src || imgFailed) {
-    return (
-      <div className="w-12 aspect-[3/4] rounded-md border border-light-outline-variant dark:border-dark-outline-variant shrink-0 bg-light-surface-container-low dark:bg-dark-surface-container flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant">
-        <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-          menu_book
-        </span>
-      </div>
-    )
+function buildResourceCardMeta(resource) {
+  if (resource.format === 'physical') {
+    const parts = []
+    if (resource.editionOrTerm) parts.push(resource.editionOrTerm)
+    if (resource.lendingDurationDays) parts.push(`${resource.lendingDurationDays}-day loan`)
+    return parts.join(' · ') || 'Physical Loan'
   }
 
-  return (
-    <img
-      src={src}
-      alt={alt}
-      onError={() => setImgFailed(true)}
-      className="w-12 aspect-[3/4] object-cover rounded-md border border-light-outline-variant dark:border-dark-outline-variant shrink-0 bg-light-surface-container-low dark:bg-dark-surface-container"
-    />
-  )
+  const parts = []
+  if (resource.documentFile?.sizeBytes) {
+    parts.push(formatFileSize(resource.documentFile.sizeBytes))
+  }
+  if (resource.accessPermission === 'view-only') {
+    parts.push('View-only')
+  } else if (resource.accessPermission === 'downloadable') {
+    parts.push('Downloadable')
+  }
+  return parts.join(' · ') || 'Digital PDF'
 }
 
 export default function ResourceDiscovery() {
-  const allResources = useMemo(() => getMockResources(), [])
+  const { accessToken, refreshSession } = useAuth()
 
   const [searchQuery, setSearchQuery] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
+  const [subjectInput, setSubjectInput] = useState('')
+  const [debouncedSubject, setDebouncedSubject] = useState('')
+
   const [selectedFormat, setSelectedFormat] = useState('all')
-  const [availabilityFilters, setAvailabilityFilters] = useState([])
-  const [yearFilters, setYearFilters] = useState([])
-  const [departmentFilters, setDepartmentFilters] = useState([])
-  const [minReputationOnly, setMinReputationOnly] = useState(true)
-  const [sortBy, setSortBy] = useState('reputation')
+  const [availabilityStatus, setAvailabilityStatus] = useState('')
+  const [academicYearBucket, setAcademicYearBucket] = useState('')
+  const [department, setDepartment] = useState('')
+  const [resourceType, setResourceType] = useState('')
+  const [sortBy, setSortBy] = useState('newest')
+  const [page, setPage] = useState(1)
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
 
-  const [borrowTarget, setBorrowTarget] = useState(null)
-  const [pickupDate, setPickupDate] = useState('2026-12-08')
-  const [returnDate, setReturnDate] = useState('2026-12-22')
-  const [borrowNote, setBorrowNote] = useState('')
-  const [toastState, setToastState] = useState({ open: false, message: '' })
+  const [resources, setResources] = useState([])
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: DEFAULT_PAGE_LIMIT,
+    totalItems: 0,
+    totalPages: 0,
+    hasNextPage: false,
+    hasPrevPage: false,
+  })
+  const [loading, setLoading] = useState(true)
+  const [errorMessage, setErrorMessage] = useState('')
+  const [reloadNonce, setReloadNonce] = useState(0)
+
+  const requestSeqRef = useRef(0)
 
   useEffect(() => {
     document.title = 'AccessHub — Resource Discovery'
   }, [])
 
+  // Debounce non-empty free-text search input and reset page to 1 when applied
   useEffect(() => {
-    if (!toastState.open) return undefined
+    const trimmed = searchQuery.trim()
+    if (!trimmed) return undefined
     const timer = setTimeout(() => {
-      setToastState({ open: false, message: '' })
-    }, 3500)
+      setDebouncedSearch(trimmed)
+      setPage(1)
+    }, 300)
     return () => clearTimeout(timer)
-  }, [toastState.open])
+  }, [searchQuery])
 
-  const formatCounts = useMemo(() => {
-    const digital = allResources.filter((r) => r.format === 'digital').length
-    const physical = allResources.filter((r) => r.format === 'physical').length
-    return {
-      all: allResources.length,
-      digital,
-      physical,
+  // Debounce non-empty subject filter input and reset page to 1 when applied
+  useEffect(() => {
+    const trimmed = subjectInput.trim()
+    if (!trimmed) return undefined
+    const timer = setTimeout(() => {
+      setDebouncedSubject(trimmed)
+      setPage(1)
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [subjectInput])
+
+  const loadTriggerRef = reloadNonce
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const requestId = ++requestSeqRef.current
+    void loadTriggerRef
+
+    async function fetchCatalog() {
+      setLoading(true)
+      setErrorMessage('')
+
+      const result = await getResources({
+        params: {
+          page,
+          limit: DEFAULT_PAGE_LIMIT,
+          format: selectedFormat === 'all' ? '' : selectedFormat,
+          department,
+          subject: debouncedSubject,
+          academicYearBucket,
+          resourceType,
+          availabilityStatus,
+          q: debouncedSearch,
+          sort: sortBy,
+        },
+        accessToken,
+        refreshSession,
+        signal: controller.signal,
+      })
+
+      if (controller.signal.aborted || requestSeqRef.current !== requestId) {
+        return
+      }
+
+      if (!result.ok) {
+        setErrorMessage(result.message || 'Unable to load campus resources.')
+        setResources([])
+        setLoading(false)
+        return
+      }
+
+      setResources(result.resources)
+      setPagination(result.pagination)
+      setLoading(false)
     }
-  }, [allResources])
 
-  const filteredResources = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase()
+    fetchCatalog()
 
-    const list = allResources.filter((item) => {
-      if (selectedFormat !== 'all' && item.format !== selectedFormat) return false
-      if (
-        availabilityFilters.length > 0 &&
-        !availabilityFilters.includes(item.availability)
-      ) {
-        return false
-      }
-      if (yearFilters.length > 0 && !yearFilters.includes(item.academicYear)) {
-        return false
-      }
-      if (
-        departmentFilters.length > 0 &&
-        !departmentFilters.includes(item.department)
-      ) {
-        return false
-      }
-      if (minReputationOnly && item.owner.rating < 4.5) return false
-
-      if (!q) return true
-      return (
-        item.title.toLowerCase().includes(q) ||
-        item.courseCode.toLowerCase().includes(q) ||
-        item.summary.toLowerCase().includes(q) ||
-        item.department.toLowerCase().includes(q) ||
-        item.category.toLowerCase().includes(q) ||
-        item.owner.name.toLowerCase().includes(q)
-      )
-    })
-
-    return list.slice().sort((a, b) => {
-      if (sortBy === 'available') {
-        if (a.availability === b.availability) return b.owner.rating - a.owner.rating
-        return a.availability === 'available' ? -1 : 1
-      }
-      if (sortBy === 'recent') {
-        return b.createdAt.localeCompare(a.createdAt)
-      }
-      return b.owner.rating - a.owner.rating
-    })
+    return () => {
+      controller.abort()
+    }
   }, [
-    allResources,
-    searchQuery,
+    page,
     selectedFormat,
-    availabilityFilters,
-    yearFilters,
-    departmentFilters,
-    minReputationOnly,
+    department,
+    debouncedSubject,
+    academicYearBucket,
+    resourceType,
+    availabilityStatus,
+    debouncedSearch,
     sortBy,
+    accessToken,
+    refreshSession,
+    loadTriggerRef,
   ])
 
-  function toggleFilterItem(setter, value) {
-    setter((prev) =>
-      prev.includes(value) ? prev.filter((item) => item !== value) : [...prev, value],
-    )
+  function handleFormatChange(nextFormat) {
+    setSelectedFormat(nextFormat)
+    if (
+      nextFormat === 'physical' &&
+      resourceType &&
+      !PHYSICAL_RESOURCE_TYPES.includes(resourceType)
+    ) {
+      setResourceType('')
+    } else if (
+      nextFormat === 'digital' &&
+      resourceType &&
+      !DIGITAL_RESOURCE_TYPES.includes(resourceType)
+    ) {
+      setResourceType('')
+    }
+    setPage(1)
+  }
+
+  function handleFilterUpdate(setter, nextValue) {
+    setter((prev) => (prev === nextValue ? '' : nextValue))
+    setPage(1)
+  }
+
+  function handleSortChange(nextSort) {
+    setSortBy(nextSort)
+    setPage(1)
   }
 
   function resetAllFilters() {
     setSearchQuery('')
+    setDebouncedSearch('')
+    setSubjectInput('')
+    setDebouncedSubject('')
     setSelectedFormat('all')
-    setAvailabilityFilters([])
-    setYearFilters([])
-    setDepartmentFilters([])
-    setMinReputationOnly(false)
+    setAvailabilityStatus('')
+    setAcademicYearBucket('')
+    setDepartment('')
+    setResourceType('')
+    setSortBy('newest')
+    setPage(1)
   }
 
-  function openBorrowModal(resource) {
-    setBorrowTarget(resource)
-    setBorrowNote('')
-  }
-
-  function submitBorrowRequest(event) {
-    event.preventDefault()
-    if (!borrowTarget) return
-    const targetTitle = borrowTarget.title
-    setBorrowTarget(null)
-    setToastState({
-      open: true,
-      message: `Borrow request prepared for "${targetTitle}" (backend submission pending).`,
-    })
-  }
+  const availableTypeOptions =
+    selectedFormat === 'physical'
+      ? PHYSICAL_RESOURCE_TYPES
+      : selectedFormat === 'digital'
+        ? DIGITAL_RESOURCE_TYPES
+        : RESOURCE_TYPES
 
   const activeFilterChips = [
-    ...(minReputationOnly
+    ...(selectedFormat !== 'all'
       ? [
           {
-            key: 'rep-4.5',
-            label: '4.5 ★ & above',
-            onRemove: () => setMinReputationOnly(false),
+            key: `format-${selectedFormat}`,
+            label: selectedFormat === 'digital' ? 'Digital PDFs' : 'Physical & Notes',
+            onRemove: () => handleFormatChange('all'),
           },
         ]
       : []),
-    ...availabilityFilters.map((val) => ({
-      key: `avail-${val}`,
-      label: val === 'available' ? 'Available now' : 'Due back this week',
-      onRemove: () => toggleFilterItem(setAvailabilityFilters, val),
-    })),
-    ...yearFilters.map((yr) => ({
-      key: `year-${yr}`,
-      label: yr,
-      onRemove: () => toggleFilterItem(setYearFilters, yr),
-    })),
-    ...departmentFilters.map((dept) => ({
-      key: `dept-${dept}`,
-      label: dept,
-      onRemove: () => toggleFilterItem(setDepartmentFilters, dept),
-    })),
+    ...(availabilityStatus
+      ? [
+          {
+            key: `avail-${availabilityStatus}`,
+            label:
+              AVAILABILITY_STATUSES.find((item) => item.value === availabilityStatus)
+                ?.label || availabilityStatus,
+            onRemove: () => {
+              setAvailabilityStatus('')
+              setPage(1)
+            },
+          },
+        ]
+      : []),
+    ...(academicYearBucket
+      ? [
+          {
+            key: `year-${academicYearBucket}`,
+            label: academicYearBucket,
+            onRemove: () => {
+              setAcademicYearBucket('')
+              setPage(1)
+            },
+          },
+        ]
+      : []),
+    ...(department
+      ? [
+          {
+            key: `dept-${department}`,
+            label: department,
+            onRemove: () => {
+              setDepartment('')
+              setPage(1)
+            },
+          },
+        ]
+      : []),
+    ...(resourceType
+      ? [
+          {
+            key: `type-${resourceType}`,
+            label: resourceType,
+            onRemove: () => {
+              setResourceType('')
+              setPage(1)
+            },
+          },
+        ]
+      : []),
+    ...(debouncedSubject
+      ? [
+          {
+            key: `subject-${debouncedSubject}`,
+            label: `Subject: ${debouncedSubject}`,
+            onRemove: () => {
+              setSubjectInput('')
+              setDebouncedSubject('')
+              setPage(1)
+            },
+          },
+        ]
+      : []),
+    ...(debouncedSearch
+      ? [
+          {
+            key: `q-${debouncedSearch}`,
+            label: `Search: "${debouncedSearch}"`,
+            onRemove: () => {
+              setSearchQuery('')
+              setDebouncedSearch('')
+              setPage(1)
+            },
+          },
+        ]
+      : []),
   ]
 
-  const activeSidebarFilterCount = activeFilterChips.length
+  const hasAnyActiveFilters = activeFilterChips.length > 0
+  const startIndex =
+    pagination.totalItems === 0 ? 0 : (pagination.page - 1) * pagination.limit + 1
+  const endIndex = Math.min(
+    pagination.page * pagination.limit,
+    pagination.totalItems,
+  )
 
   return (
     <>
@@ -197,7 +320,7 @@ export default function ResourceDiscovery() {
           Campus Resource Catalog
         </h1>
         <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-2xl text-pretty">
-          Discover verified textbooks, handwritten notes, and study PDFs shared across campus.
+          Discover textbooks, handwritten notes, and study PDFs shared across campus.
         </p>
       </header>
 
@@ -214,10 +337,21 @@ export default function ResourceDiscovery() {
           <SearchInput
             id="catalog-search"
             value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            onClear={() => setSearchQuery('')}
-            placeholder="Search textbooks, PDFs, course codes, or peers..."
-            ariaLabel="Search resources, courses, or peers"
+            onChange={(event) => {
+              const nextValue = event.target.value
+              setSearchQuery(nextValue)
+              if (!nextValue.trim()) {
+                setDebouncedSearch('')
+                setPage(1)
+              }
+            }}
+            onClear={() => {
+              setSearchQuery('')
+              setDebouncedSearch('')
+              setPage(1)
+            }}
+            placeholder="Search textbooks, PDFs, subjects, authors, or course codes..."
+            ariaLabel="Search resources, courses, or authors"
           />
         </form>
 
@@ -227,17 +361,9 @@ export default function ResourceDiscovery() {
           className="inline-flex flex-wrap items-center gap-gutter-xs p-gutter-xs rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant self-start lg:self-auto"
         >
           {[
-            { id: 'all', label: `All (${formatCounts.all})`, icon: null },
-            {
-              id: 'digital',
-              label: `Digital PDFs (${formatCounts.digital})`,
-              icon: 'picture_as_pdf',
-            },
-            {
-              id: 'physical',
-              label: `Physical & Notes (${formatCounts.physical})`,
-              icon: 'menu_book',
-            },
+            { id: 'all', label: 'All Resources', icon: null },
+            { id: 'digital', label: 'Digital PDFs', icon: 'picture_as_pdf' },
+            { id: 'physical', label: 'Physical & Notes', icon: 'menu_book' },
           ].map((tab) => {
             const isSelected = selectedFormat === tab.id
             return (
@@ -247,7 +373,7 @@ export default function ResourceDiscovery() {
                 type="button"
                 aria-selected={isSelected}
                 aria-pressed={isSelected}
-                onClick={() => setSelectedFormat(tab.id)}
+                onClick={() => handleFormatChange(tab.id)}
                 className={`inline-flex items-center gap-gutter-xs px-gutter-sm sm:px-gutter-md py-gutter-xs rounded font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary ${
                   isSelected
                     ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
@@ -259,7 +385,7 @@ export default function ResourceDiscovery() {
                     {tab.icon}
                   </span>
                 ) : null}
-                <span className="tabular-nums whitespace-nowrap">{tab.label}</span>
+                <span className="whitespace-nowrap">{tab.label}</span>
               </button>
             )
           })}
@@ -281,7 +407,7 @@ export default function ResourceDiscovery() {
               tune
             </span>
             <span>
-              Filters{activeSidebarFilterCount > 0 ? ` (${activeSidebarFilterCount})` : ''}
+              Filters{activeFilterChips.length > 0 ? ` (${activeFilterChips.length})` : ''}
             </span>
             <span className="material-symbols-outlined text-title-md" aria-hidden="true">
               {mobileFiltersOpen ? 'expand_less' : 'expand_more'}
@@ -298,12 +424,11 @@ export default function ResourceDiscovery() {
             <select
               id="sort-select-mobile"
               value={sortBy}
-              onChange={(event) => setSortBy(event.target.value)}
+              onChange={(event) => handleSortChange(event.target.value)}
               className="rounded-md border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-label text-label-md text-light-on-surface dark:text-dark-on-surface py-gutter-xs pl-gutter-sm pr-gutter-lg focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary"
             >
-              <option value="reputation">Highest Reputation</option>
-              <option value="available">Available Now</option>
-              <option value="recent">Recently Shared</option>
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
             </select>
           </div>
         </div>
@@ -334,16 +459,20 @@ export default function ResourceDiscovery() {
             <h3 className="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
               Availability
             </h3>
-            {[
-              { value: 'available', label: 'Available now' },
-              { value: 'due_soon', label: 'Due back this week' },
-            ].map((option) => (
+            {AVAILABILITY_STATUSES.map((option) => (
               <label key={option.value} className="flex items-center gap-gutter-sm cursor-pointer">
                 <input
-                  type="checkbox"
-                  checked={availabilityFilters.includes(option.value)}
-                  onChange={() => toggleFilterItem(setAvailabilityFilters, option.value)}
-                  className="rounded-sm border-light-outline dark:border-dark-outline text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary"
+                  type="radio"
+                  name="availability-filter"
+                  checked={availabilityStatus === option.value}
+                  onChange={() => handleFilterUpdate(setAvailabilityStatus, option.value)}
+                  onClick={() => {
+                    if (availabilityStatus === option.value) {
+                      setAvailabilityStatus('')
+                      setPage(1)
+                    }
+                  }}
+                  className="border-light-outline dark:border-dark-outline text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary"
                 />
                 <span className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
                   {option.label}
@@ -357,16 +486,23 @@ export default function ResourceDiscovery() {
             <h3 className="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
               Academic Year
             </h3>
-            {RESOURCE_ACADEMIC_YEARS.map((year) => (
-              <label key={year} className="flex items-center gap-gutter-sm cursor-pointer">
+            {ACADEMIC_YEAR_BUCKETS.map((yearBucket) => (
+              <label key={yearBucket} className="flex items-center gap-gutter-sm cursor-pointer">
                 <input
-                  type="checkbox"
-                  checked={yearFilters.includes(year)}
-                  onChange={() => toggleFilterItem(setYearFilters, year)}
-                  className="rounded-sm border-light-outline dark:border-dark-outline text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary"
+                  type="radio"
+                  name="year-bucket-filter"
+                  checked={academicYearBucket === yearBucket}
+                  onChange={() => handleFilterUpdate(setAcademicYearBucket, yearBucket)}
+                  onClick={() => {
+                    if (academicYearBucket === yearBucket) {
+                      setAcademicYearBucket('')
+                      setPage(1)
+                    }
+                  }}
+                  className="border-light-outline dark:border-dark-outline text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary"
                 />
                 <span className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
-                  {year}
+                  {yearBucket}
                 </span>
               </label>
             ))}
@@ -374,40 +510,79 @@ export default function ResourceDiscovery() {
 
           {/* Department Filter */}
           <div className="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
-            <h3 className="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <label
+              htmlFor="department-filter-select"
+              className="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant"
+            >
               Department
-            </h3>
-            {RESOURCE_DEPARTMENTS.map((dept) => (
-              <label key={dept} className="flex items-center gap-gutter-sm cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={departmentFilters.includes(dept)}
-                  onChange={() => toggleFilterItem(setDepartmentFilters, dept)}
-                  className="rounded-sm border-light-outline dark:border-dark-outline text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary"
-                />
-                <span className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+            </label>
+            <select
+              id="department-filter-select"
+              value={department}
+              onChange={(event) => {
+                setDepartment(event.target.value)
+                setPage(1)
+              }}
+              className="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-sm text-light-on-surface dark:text-dark-on-surface"
+            >
+              <option value="">All departments</option>
+              {RESOURCE_DEPARTMENTS.map((dept) => (
+                <option key={dept} value={dept}>
                   {dept}
-                </span>
-              </label>
-            ))}
+                </option>
+              ))}
+            </select>
           </div>
 
-          {/* Peer Reputation Filter */}
+          {/* Resource Type Filter */}
           <div className="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
-            <h3 className="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              Peer Reputation
-            </h3>
-            <label className="flex items-center gap-gutter-sm cursor-pointer">
-              <input
-                type="checkbox"
-                checked={minReputationOnly}
-                onChange={(event) => setMinReputationOnly(event.target.checked)}
-                className="rounded-sm border-light-outline dark:border-dark-outline text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary"
-              />
-              <span className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface tabular-nums">
-                4.5 ★ &amp; above
-              </span>
+            <label
+              htmlFor="type-filter-select"
+              className="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant"
+            >
+              Resource Type
             </label>
+            <select
+              id="type-filter-select"
+              value={resourceType}
+              onChange={(event) => {
+                setResourceType(event.target.value)
+                setPage(1)
+              }}
+              className="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-sm text-light-on-surface dark:text-dark-on-surface"
+            >
+              <option value="">All types</option>
+              {availableTypeOptions.map((typeOption) => (
+                <option key={typeOption} value={typeOption}>
+                  {typeOption}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Subject Filter */}
+          <div className="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+            <label
+              htmlFor="subject-filter-input"
+              className="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant"
+            >
+              Subject (Exact)
+            </label>
+            <input
+              id="subject-filter-input"
+              type="text"
+              value={subjectInput}
+              onChange={(event) => {
+                const nextValue = event.target.value
+                setSubjectInput(nextValue)
+                if (!nextValue.trim()) {
+                  setDebouncedSubject('')
+                  setPage(1)
+                }
+              }}
+              placeholder="e.g., Algorithms"
+              className="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant"
+            />
           </div>
         </aside>
 
@@ -417,9 +592,13 @@ export default function ResourceDiscovery() {
           <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
             <div className="flex flex-wrap items-center gap-gutter-sm">
               <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                {`Showing ${filteredResources.length} campus resource${
-                  filteredResources.length === 1 ? '' : 's'
-                }`}
+                {loading
+                  ? 'Loading campus resources...'
+                  : pagination.totalItems === 0
+                    ? '0 campus resources found'
+                    : `Showing ${startIndex}–${endIndex} of ${pagination.totalItems} campus resource${
+                        pagination.totalItems === 1 ? '' : 's'
+                      }`}
               </span>
 
               {activeFilterChips.map((chip) => (
@@ -452,222 +631,221 @@ export default function ResourceDiscovery() {
               <select
                 id="sort-select"
                 value={sortBy}
-                onChange={(event) => setSortBy(event.target.value)}
+                onChange={(event) => handleSortChange(event.target.value)}
                 className="rounded-md border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-label text-label-md text-light-on-surface dark:text-dark-on-surface py-gutter-xs pl-gutter-sm pr-gutter-lg focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary"
               >
-                <option value="reputation">Highest Reputation</option>
-                <option value="available">Available Now</option>
-                <option value="recent">Recently Shared</option>
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
               </select>
             </div>
           </div>
 
-          {/* Genuine Empty State when Search / Filters Match Zero Resources */}
-          {filteredResources.length === 0 ? (
-            <EmptyState
-              icon="search_off"
-              title="No matching resources"
-              description="No textbooks, handwritten notes, or PDFs match your current search and filter selection."
+          {errorMessage ? (
+            <AlertBanner
+              tone="error"
+              message={errorMessage}
               action={
-                <Button variant="primary" size="md" onClick={resetAllFilters}>
-                  Clear All Filters
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setReloadNonce((prev) => prev + 1)}
+                >
+                  Retry
                 </Button>
               }
             />
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-gutter-md items-stretch">
-              {filteredResources.map((resource) => (
-                <article
-                  key={resource.id}
-                  className="h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary rounded-lg p-gutter-md shadow-card flex flex-col justify-between gap-gutter-md transition-colors duration-state-change ease-state-change"
-                >
-                  <div className="flex flex-col gap-gutter-md">
-                    {/* Top Row: Restrained Type + Availability */}
-                    <div className="flex items-center justify-between gap-gutter-sm">
-                      <span className="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                        <span
-                          className="material-symbols-outlined text-label-lg text-light-primary dark:text-dark-primary"
-                          aria-hidden="true"
-                        >
-                          {resource.typeIcon}
-                        </span>
-                        {resource.typeLabel}
-                      </span>
-                      <StatusChip tone={resource.availabilityTone} mono>
-                        {resource.availabilityLabel}
-                      </StatusChip>
-                    </div>
+          ) : null}
 
-                    {/* Resource Body */}
-                    <div className="flex items-start gap-gutter-sm">
-                      {resource.coverImage ? (
-                        <Link to={`/resources/${resource.id}`} className="shrink-0">
-                          <ResourceCoverThumb src={resource.coverImage} alt={resource.coverAlt} />
-                        </Link>
-                      ) : null}
-                      <div className="flex flex-col gap-gutter-xs min-w-0">
-                        <div className="flex items-center gap-gutter-xs flex-wrap">
-                          <span className="font-mono text-mono-sm text-light-primary dark:text-dark-primary">
-                            {resource.courseCode}
-                          </span>
-                          <span className="text-light-outline-variant dark:text-dark-outline-variant">
-                            ·
-                          </span>
-                          <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                            {resource.editionOrMeta}
-                          </span>
-                        </div>
-                        <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface text-balance">
-                          <Link
-                            to={`/resources/${resource.id}`}
-                            className="hover:text-light-primary dark:hover:text-dark-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary rounded"
-                          >
-                            {resource.title}
-                          </Link>
-                        </h3>
-                        <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
-                          {resource.summary}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Card Footer */}
-                  <div className="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
-                    <div className="flex items-center justify-between gap-gutter-sm">
-                      <div className="flex items-center gap-gutter-sm min-w-0">
-                        <span className="w-7 h-7 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container inline-flex items-center justify-center font-label text-label-sm shrink-0">
-                          {resource.owner.initials}
-                        </span>
-                        <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">
-                          {resource.owner.name}
-                        </span>
-                      </div>
-                      <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0">
-                        {resource.owner.rating.toFixed(1)} ★ · {resource.owner.activityLabel}
-                      </span>
-                    </div>
-
-                    {resource.format === 'digital' ? (
-                      <div className="flex items-center gap-gutter-sm">
-                        <Button
-                          variant="icon"
-                          size="md"
-                          aria-label={`Ask AI Tutor about ${resource.title}`}
-                          title="Ask AI Tutor"
-                          className="text-light-primary dark:text-dark-primary hover:border-light-primary dark:hover:border-dark-primary"
-                          onClick={() =>
-                            setToastState({
-                              open: true,
-                              message: `AI Tutor for "${resource.title}" will be connected in the AI & PDF module.`,
-                            })
-                          }
-                        >
-                          <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                            auto_awesome
-                          </span>
-                        </Button>
-                        <Link
-                          to={`/resources/${resource.id}`}
-                          className="flex-1 inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-outline dark:hover:border-dark-outline hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high font-label text-label-md transition-colors duration-state-change ease-state-change"
-                        >
-                          Open PDF
-                        </Link>
-                      </div>
-                    ) : resource.availability === 'due_soon' ? (
-                      <Button
-                        variant="secondary"
-                        fullWidth
-                        onClick={() => openBorrowModal(resource)}
-                      >
-                        Join Waitlist
-                      </Button>
-                    ) : (
-                      <Button
-                        variant="primary"
-                        fullWidth
-                        onClick={() => openBorrowModal(resource)}
-                      >
-                        Request Borrow
-                      </Button>
-                    )}
-                  </div>
-                </article>
+          {/* Loading State */}
+          {loading ? (
+            <div
+              aria-busy="true"
+              aria-label="Loading resources"
+              className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-gutter-md"
+            >
+              {Array.from({ length: 6 }).map((_, index) => (
+                <SkeletonCard key={index} />
               ))}
             </div>
+          ) : errorMessage ? null : resources.length === 0 ? (
+            <EmptyState
+              icon="search_off"
+              title={hasAnyActiveFilters ? 'No matching resources' : 'No resources shared yet'}
+              description={
+                hasAnyActiveFilters
+                  ? 'No published textbooks, handwritten notes, or PDFs match your current search and filter selection.'
+                  : 'Be the first verified student to share a textbook, notebook, or PDF study guide with the campus catalog.'
+              }
+              action={
+                hasAnyActiveFilters ? (
+                  <Button variant="primary" size="md" onClick={resetAllFilters}>
+                    Clear All Filters
+                  </Button>
+                ) : (
+                  <div className="flex flex-wrap items-center gap-gutter-sm">
+                    <Link
+                      to="/share"
+                      className="px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md"
+                    >
+                      Share a PDF
+                    </Link>
+                    <Link
+                      to="/share/upload"
+                      className="px-gutter-md py-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
+                    >
+                      Share Physical Resource
+                    </Link>
+                  </div>
+                )
+              }
+            />
+          ) : (
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-gutter-md items-stretch">
+                {resources.map((resource) => {
+                  const availabilityBadge = formatAvailabilityBadge(
+                    resource.availabilityStatus,
+                  )
+                  const typeIcon = getResourceTypeIcon(resource)
+                  const ownerName = resource.owner?.fullName || 'Campus Contributor'
+                  const ownerInitials = getUserInitials(ownerName)
+                  const ownerSubLabel = [
+                    resource.owner?.department || resource.department,
+                    resource.owner?.academicYear || resource.academicYear,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')
+
+                  return (
+                    <article
+                      key={resource.id}
+                      className="h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary rounded-lg p-gutter-md shadow-card flex flex-col justify-between gap-gutter-md transition-colors duration-state-change ease-state-change"
+                    >
+                      <div className="flex flex-col gap-gutter-md">
+                        {/* Top Row: Type + Availability */}
+                        <div className="flex items-center justify-between gap-gutter-sm">
+                          <span className="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                            <span
+                              className="material-symbols-outlined text-label-lg text-light-primary dark:text-dark-primary"
+                              aria-hidden="true"
+                            >
+                              {typeIcon}
+                            </span>
+                            {resource.resourceType}
+                          </span>
+                          <StatusChip tone={availabilityBadge.tone} mono>
+                            {availabilityBadge.label}
+                          </StatusChip>
+                        </div>
+
+                        {/* Resource Body */}
+                        <div className="flex items-start gap-gutter-sm">
+                          {resource.coverImage?.url ? (
+                            <Link to={`/resources/${resource.id}`} className="shrink-0">
+                              <ProtectedCoverImage
+                                resourceId={resource.id}
+                                coverUrl={resource.coverImage.url}
+                                alt={`Front cover of ${resource.title}`}
+                                className="w-12 aspect-[3/4] object-cover rounded-md border border-light-outline-variant dark:border-dark-outline-variant shrink-0 bg-light-surface-container-low dark:bg-dark-surface-container"
+                                fallbackClassName="w-12 aspect-[3/4] rounded-md border border-light-outline-variant dark:border-dark-outline-variant shrink-0"
+                              />
+                            </Link>
+                          ) : null}
+                          <div className="flex flex-col gap-gutter-xs min-w-0">
+                            <div className="flex items-center gap-gutter-xs flex-wrap">
+                              <span className="font-mono text-mono-sm text-light-primary dark:text-dark-primary">
+                                {resource.courseCode || resource.subject}
+                              </span>
+                              <span className="text-light-outline-variant dark:text-dark-outline-variant">
+                                ·
+                              </span>
+                              <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                                {buildResourceCardMeta(resource)}
+                              </span>
+                            </div>
+                            <h3 className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface text-balance">
+                              <Link
+                                to={`/resources/${resource.id}`}
+                                className="hover:text-light-primary dark:hover:text-dark-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary rounded"
+                              >
+                                {resource.title}
+                              </Link>
+                            </h3>
+                            <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty line-clamp-3">
+                              {resource.description}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Card Footer */}
+                      <div className="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+                        <div className="flex items-center justify-between gap-gutter-sm">
+                          <div className="flex items-center gap-gutter-sm min-w-0">
+                            <span className="w-7 h-7 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container inline-flex items-center justify-center font-label text-label-sm shrink-0">
+                              {ownerInitials}
+                            </span>
+                            <div className="flex flex-col min-w-0">
+                              <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">
+                                {ownerName}
+                              </span>
+                              {ownerSubLabel ? (
+                                <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                                  {ownerSubLabel}
+                                </span>
+                              ) : null}
+                            </div>
+                          </div>
+                          <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
+                            {resource.department}
+                          </span>
+                        </div>
+
+                        <Link
+                          to={`/resources/${resource.id}`}
+                          className="w-full inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high font-label text-label-md transition-colors duration-state-change ease-state-change"
+                        >
+                          {resource.format === 'digital' ? 'Open Resource & PDF' : 'View Resource Details'}
+                        </Link>
+                      </div>
+                    </article>
+                  )
+                })}
+              </div>
+
+              {/* Pagination Controls */}
+              {pagination.totalPages > 1 ? (
+                <nav
+                  aria-label="Catalog pagination"
+                  className="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant"
+                >
+                  <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                    Page {pagination.page} of {pagination.totalPages}
+                  </span>
+                  <div className="flex items-center gap-gutter-sm">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      disabled={!pagination.hasPrevPage}
+                      onClick={() => setPage((prev) => Math.max(1, prev - 1))}
+                    >
+                      Previous
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      disabled={!pagination.hasNextPage}
+                      onClick={() => setPage((prev) => prev + 1)}
+                    >
+                      Next
+                    </Button>
+                  </div>
+                </nav>
+              ) : null}
+            </>
           )}
         </section>
       </div>
-
-      {/* Borrow Request Modal */}
-      <Modal
-        open={Boolean(borrowTarget)}
-        onClose={() => setBorrowTarget(null)}
-        title="Request Borrow"
-        subtitle={
-          borrowTarget
-            ? `${borrowTarget.title} · Lender: ${borrowTarget.owner.name} (${borrowTarget.editionOrMeta})`
-            : ''
-        }
-      >
-        <form onSubmit={submitBorrowRequest} className="flex flex-col gap-gutter-md">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
-            <label className="flex flex-col gap-gutter-xs">
-              <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-                Pickup date
-              </span>
-              <input
-                type="date"
-                value={pickupDate}
-                onChange={(event) => setPickupDate(event.target.value)}
-                required
-                className="rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary"
-              />
-            </label>
-            <label className="flex flex-col gap-gutter-xs">
-              <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-                Return date
-              </span>
-              <input
-                type="date"
-                value={returnDate}
-                onChange={(event) => setReturnDate(event.target.value)}
-                required
-                className="rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary"
-              />
-            </label>
-          </div>
-
-          <label className="flex flex-col gap-gutter-xs">
-            <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-              Private message to lender
-            </span>
-            <textarea
-              rows={3}
-              value={borrowNote}
-              onChange={(event) => setBorrowNote(event.target.value)}
-              placeholder="Hi! Can we meet near the Engineering Quad after 2 PM?"
-              className="rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary"
-            />
-          </label>
-
-          <div className="flex items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
-            <Button variant="secondary" onClick={() => setBorrowTarget(null)}>
-              Cancel
-            </Button>
-            <Button type="submit" variant="primary">
-              Send Request
-            </Button>
-          </div>
-        </form>
-      </Modal>
-
-      {/* Confirmation Toast */}
-      <Toast
-        open={toastState.open}
-        message={toastState.message}
-        onClose={() => setToastState({ open: false, message: '' })}
-      />
     </>
   )
 }

@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { PasswordField } from '../../components/auth/PasswordField'
 import { AuthLayout } from '../../components/layout/AuthLayout'
+import { useToast } from '../../routes/hooks/useToast'
+import {
+  registerStudentAccount,
+  sendVerificationOtp,
+} from '../../routes/services/authService'
 import {
   INSTITUTIONAL_EMAIL_FORMAT,
   isInstitutionalEmail,
@@ -19,6 +24,9 @@ const DEPARTMENTS = [
 const ACADEMIC_YEARS = ['1st Year', '2nd Year', '3rd Year', '4th Year', 'Graduate']
 
 export default function SignUp() {
+  const navigate = useNavigate()
+  const { showToast } = useToast()
+
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [department, setDepartment] = useState('')
@@ -27,51 +35,68 @@ export default function SignUp() {
   const [confirmPassword, setConfirmPassword] = useState('')
 
   const [errors, setErrors] = useState({})
-  const [isPreviewingErrors, setIsPreviewingErrors] = useState(false)
-  const [validationNotice, setValidationNotice] = useState('')
+  const [pendingResendEmail, setPendingResendEmail] = useState('')
+  const [isResendingOtp, setIsResendingOtp] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [serverError, setServerError] = useState('')
 
   useEffect(() => {
     document.title = 'AccessHub — Student Sign Up'
   }, [])
 
+  function clearStatusMessages() {
+    if (serverError) setServerError('')
+  }
+
   function clearFieldError(field) {
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: '' }))
     }
-    if (validationNotice) setValidationNotice('')
+    clearStatusMessages()
   }
 
-  function handleTogglePreviewErrors() {
-    const nextPreview = !isPreviewingErrors
-    setIsPreviewingErrors(nextPreview)
-    setValidationNotice('')
-
-    if (nextPreview) {
-      setErrors({
-        email: `Please use an email address matching ${INSTITUTIONAL_EMAIL_FORMAT}.`,
-        confirmPassword: 'Passwords do not match. Please re-enter both fields.',
-      })
-    } else {
-      setErrors({})
+  async function handleResendAfterPartialFailure() {
+    if (!pendingResendEmail || isResendingOtp) return
+    setIsResendingOtp(true)
+    setServerError('')
+    try {
+      const resendResult = await sendVerificationOtp({ email: pendingResendEmail })
+      if (resendResult.ok) {
+        showToast(
+          'Verification code sent! Check your institutional email.',
+          { tone: 'success' },
+        )
+        navigate('/verify-otp', {
+          state: { email: pendingResendEmail },
+        })
+        return
+      }
+      setServerError(resendResult.message)
+      showToast(resendResult.message, { tone: 'error' })
+    } finally {
+      setIsResendingOtp(false)
     }
   }
 
-  function handleSignUp(event) {
+  async function handleSignUp(event) {
     event.preventDefault()
-    setIsPreviewingErrors(false)
-    setValidationNotice('')
+    if (isSubmitting) return
+
+    setServerError('')
 
     const trimmedName = fullName.trim()
-    const trimmedEmail = email.trim()
+    const normalizedEmail = email.trim().toLowerCase()
     const nextErrors = {}
 
     if (!trimmedName) {
       nextErrors.fullName = 'Please enter your full name.'
+    } else if (trimmedName.length > 120) {
+      nextErrors.fullName = 'Full name must be 120 characters or fewer.'
     }
 
-    if (!trimmedEmail) {
+    if (!normalizedEmail) {
       nextErrors.email = 'Please enter your institutional email address.'
-    } else if (!isInstitutionalEmail(trimmedEmail)) {
+    } else if (!isInstitutionalEmail(normalizedEmail)) {
       nextErrors.email = `Please use an email address matching ${INSTITUTIONAL_EMAIL_FORMAT}.`
     }
 
@@ -87,6 +112,8 @@ export default function SignUp() {
       nextErrors.password = 'Please create a password.'
     } else if (password.length < 8) {
       nextErrors.password = 'Password must be at least 8 characters.'
+    } else if (password.length > 128) {
+      nextErrors.password = 'Password must be 128 characters or fewer.'
     }
 
     if (!confirmPassword) {
@@ -101,9 +128,70 @@ export default function SignUp() {
       return
     }
 
-    setValidationNotice(
-      `Form validated for ${trimmedName} (${trimmedEmail}). Backend registration and OTP verification are not connected yet.`,
-    )
+    setIsSubmitting(true)
+    try {
+      const result = await registerStudentAccount({
+        fullName: trimmedName,
+        email: normalizedEmail,
+        department,
+        academicYear,
+        password,
+        confirmPassword,
+      })
+
+      if (result.ok) {
+        const createdEmail = result.user?.email || normalizedEmail
+        if (result.otpSent) {
+          setPendingResendEmail('')
+          showToast(
+            'Account created successfully! Verification code sent to your institutional email.',
+            { tone: 'success' },
+          )
+          navigate('/verify-otp', {
+            state: { email: createdEmail },
+          })
+          return
+        }
+
+        // Account persisted in MongoDB, but email delivery failed — stay here for honest recovery.
+        setPendingResendEmail(createdEmail)
+        setServerError(result.message)
+        showToast(result.message, { tone: 'warning' })
+        return
+      }
+
+      if (result.status === 400 && result.errors && Object.keys(result.errors).length > 0) {
+        const backendFieldErrors = {}
+        const formFields = [
+          'fullName',
+          'email',
+          'department',
+          'academicYear',
+          'password',
+          'confirmPassword',
+        ]
+        for (const field of formFields) {
+          if (result.errors[field]) {
+            backendFieldErrors[field] = result.errors[field]
+          }
+        }
+        if (Object.keys(backendFieldErrors).length > 0) {
+          setErrors(backendFieldErrors)
+        }
+      }
+
+      if (result.status === 409) {
+        setErrors((prev) => ({
+          ...prev,
+          email: result.message,
+        }))
+      }
+
+      setServerError(result.message)
+      showToast(result.message, { tone: 'error' })
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const headerAction = (
@@ -137,24 +225,52 @@ export default function SignUp() {
         </header>
 
         <form id="signup-form" noValidate onSubmit={handleSignUp} className="flex flex-col gap-gutter-md">
-          {validationNotice ? (
+          {pendingResendEmail ? (
             <div
               role="status"
-              className="p-gutter-sm rounded-md bg-success-container text-on-success-container flex items-start gap-gutter-sm"
+              className="p-gutter-sm rounded-md bg-warning-container text-on-warning-container border border-warning/40 flex flex-col gap-gutter-sm"
             >
-              <span className="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">
-                check_circle
-              </span>
-              <div className="flex flex-col gap-gutter-xs">
-                <span className="font-body text-body-sm">{validationNotice}</span>
+              <div className="flex items-start gap-gutter-sm">
+                <span className="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">
+                  warning
+                </span>
+                <div className="flex flex-col gap-gutter-xs">
+                  <span className="font-label text-label-md">
+                    Pending verification for {pendingResendEmail}
+                  </span>
+                  <span className="font-body text-body-sm">
+                    {serverError ||
+                      'Your account is saved as unverified, but we could not send the email code.'}
+                  </span>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-gutter-sm">
+                <button
+                  type="button"
+                  onClick={handleResendAfterPartialFailure}
+                  disabled={isResendingOtp}
+                  className="px-gutter-sm py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm disabled:opacity-60"
+                >
+                  {isResendingOtp ? 'Sending Code...' : 'Resend Verification Code'}
+                </button>
                 <Link
                   to="/verify-otp"
-                  state={{ email: email.trim() }}
-                  className="font-label text-label-sm underline self-start"
+                  state={{ email: pendingResendEmail }}
+                  className="font-label text-label-sm underline"
                 >
-                  Continue to Email OTP Verification (Preview) →
+                  Open Verification Screen →
                 </Link>
               </div>
+            </div>
+          ) : serverError ? (
+            <div
+              role="alert"
+              className="p-gutter-sm rounded-md bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container flex items-start gap-gutter-sm"
+            >
+              <span className="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">
+                error
+              </span>
+              <span className="font-body text-body-sm">{serverError}</span>
             </div>
           ) : null}
 
@@ -208,8 +324,8 @@ export default function SignUp() {
                 setEmail(nextEmail)
                 if (errors.email && isInstitutionalEmail(nextEmail)) {
                   clearFieldError('email')
-                } else if (validationNotice) {
-                  setValidationNotice('')
+                } else {
+                  clearStatusMessages()
                 }
               }}
               placeholder="studentname.cs23@bitsathy.ac.in"
@@ -328,10 +444,10 @@ export default function SignUp() {
             onChange={(event) => {
               const nextPw = event.target.value
               setPassword(nextPw)
-              if (errors.password && nextPw.length >= 8) {
+              if (errors.password && nextPw.length >= 8 && nextPw.length <= 128) {
                 clearFieldError('password')
-              } else if (validationNotice) {
-                setValidationNotice('')
+              } else {
+                clearStatusMessages()
               }
               if (errors.confirmPassword && nextPw === confirmPassword) {
                 clearFieldError('confirmPassword')
@@ -354,8 +470,8 @@ export default function SignUp() {
               setConfirmPassword(nextConfirm)
               if (errors.confirmPassword && nextConfirm === password) {
                 clearFieldError('confirmPassword')
-              } else if (validationNotice) {
-                setValidationNotice('')
+              } else {
+                clearStatusMessages()
               }
             }}
             placeholder="Re-enter your password"
@@ -371,9 +487,13 @@ export default function SignUp() {
             data-component-type="button"
             data-component-variant="primary"
             type="submit"
-            className="w-full mt-gutter-xs inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change"
+            disabled={isSubmitting}
+            aria-busy={isSubmitting}
+            className="w-full mt-gutter-xs inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change"
           >
-            <span className="font-label text-label-lg">Create Account</span>
+            <span className="font-label text-label-lg">
+              {isSubmitting ? 'Creating Account...' : 'Create Account'}
+            </span>
           </button>
         </form>
 
@@ -389,14 +509,12 @@ export default function SignUp() {
               Sign in
             </Link>
           </div>
-          <button
-            type="button"
-            onClick={handleTogglePreviewErrors}
-            id="preview-validation-btn"
-            className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
+          <Link
+            to="/verify-otp"
+            className="font-label text-label-sm text-light-primary dark:text-dark-primary hover:underline"
           >
-            {isPreviewingErrors ? 'Clear errors' : 'Preview errors'}
-          </button>
+            Verify existing code
+          </Link>
         </footer>
       </section>
     </AuthLayout>

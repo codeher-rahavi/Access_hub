@@ -3,7 +3,18 @@ import { Link } from 'react-router-dom'
 import { AlertBanner } from '../../components/common/AlertBanner'
 import { Button } from '../../components/common/Button'
 import { StatusChip } from '../../components/common/StatusChip'
-import { createLocalSharedResource } from '../../routes/services/resourcesService'
+import { useAuth } from '../../routes/hooks/useAuth'
+import { useToast } from '../../routes/hooks/useToast'
+import {
+  ACADEMIC_YEARS,
+  DIGITAL_PERMISSIONS,
+  RESOURCE_DEPARTMENTS,
+  VISIBILITY_OPTIONS,
+  createDigitalResource,
+  formatFileSize,
+  validatePdfDocumentFile,
+  validateResourceFormFields,
+} from '../../routes/services/resourceService'
 
 const RESOURCE_TYPE_OPTIONS = [
   { value: 'Notes', icon: 'edit_note' },
@@ -12,247 +23,165 @@ const RESOURCE_TYPE_OPTIONS = [
   { value: 'Reference Material', icon: 'library_books' },
 ]
 
-const SUBJECT_CATEGORIES = [
-  'Computer Science',
-  'Mathematics',
-  'Biology & Chemistry',
-  'Economics',
-  'Physics & Engineering',
-]
-
-const ACADEMIC_YEARS = ['1st Year', '2nd Year', '3rd Year', '4th Year', 'Graduate']
-
-const MAX_PDF_BYTES = 25 * 1024 * 1024
-
 export default function ShareResource() {
-  const [screenState, setScreenState] = useState('empty')
-  const [dragActive, setDragActive] = useState(false)
+  const { user, accessToken, refreshSession } = useAuth()
+  const { showToast } = useToast()
 
-  const [selectedFile, setSelectedFile] = useState(null)
+  const defaultDepartment = RESOURCE_DEPARTMENTS.includes(user?.department)
+    ? user.department
+    : ''
+  const defaultYear = ACADEMIC_YEARS.includes(user?.academicYear)
+    ? user.academicYear
+    : '3rd Year'
+
+  const [dragActive, setDragActive] = useState(false)
+  const [documentFile, setDocumentFile] = useState(null)
+
   const [resourceType, setResourceType] = useState('Notes')
   const [title, setTitle] = useState('')
-  const [category, setCategory] = useState('')
-  const [author, setAuthor] = useState('')
+  const [department, setDepartment] = useState(defaultDepartment)
+  const [subject, setSubject] = useState('')
+  const [authorName, setAuthorName] = useState(user?.fullName || '')
   const [courseCode, setCourseCode] = useState('')
-  const [academicYear, setAcademicYear] = useState('3rd Year')
-  const [term, setTerm] = useState('')
+  const [academicYear, setAcademicYear] = useState(defaultYear)
+  const [editionOrTerm, setEditionOrTerm] = useState('')
   const [description, setDescription] = useState('')
-  const [visibility, setVisibility] = useState('Campus-wide (bitsathy.ac.in)')
-  const [permission, setPermission] = useState('Downloadable')
+  const [visibility, setVisibility] = useState('campus')
+  const [accessPermission, setAccessPermission] = useState('downloadable')
   const [integrityAccepted, setIntegrityAccepted] = useState(false)
 
   const [errors, setErrors] = useState({})
   const [fileError, setFileError] = useState('')
+  const [submitError, setSubmitError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [publishedResource, setPublishedResource] = useState(null)
 
   useEffect(() => {
     document.title = 'AccessHub — Share a Resource'
   }, [])
 
-  function applyScreenState(nextState) {
-    setScreenState(nextState)
+  function resetForm() {
+    setDocumentFile(null)
+    setResourceType('Notes')
+    setTitle('')
+    setDepartment(defaultDepartment)
+    setSubject('')
+    setAuthorName(user?.fullName || '')
+    setCourseCode('')
+    setAcademicYear(defaultYear)
+    setEditionOrTerm('')
+    setDescription('')
+    setVisibility('campus')
+    setAccessPermission('downloadable')
+    setIntegrityAccepted(false)
     setErrors({})
     setFileError('')
-
-    if (nextState === 'empty') {
-      setSelectedFile(null)
-      setTitle('')
-      setCategory('')
-      setAuthor('')
-      setCourseCode('')
-      setTerm('')
-      setDescription('')
-      setIntegrityAccepted(false)
-      setPublishedResource(null)
-      return
-    }
-
-    if (nextState === 'validation') {
-      setSelectedFile(null)
-      setPublishedResource(null)
-      setFileError('Invalid file type or missing PDF: only .pdf files up to 25 MB are accepted.')
-      setErrors({
-        title: 'Enter a descriptive resource title.',
-        category: 'Choose a subject category.',
-        author: 'Specify the author or course instructor.',
-        description: 'Add a brief description so peers know what is inside.',
-        integrity: 'Please confirm the academic integrity statement before publishing.',
-      })
-      return
-    }
-
-    setTitle('CS 301 Dynamic Programming & Graph Algorithms')
-    setCategory('Computer Science')
-    setAuthor('Jordan A.')
-    setCourseCode('CS 301')
-    setTerm('Fall 2026')
-    setDescription(
-      'Complete lecture notes covering dynamic programming recurrences, Bellman-Ford, and midterm practice problems.',
-    )
-    setIntegrityAccepted(true)
-
-    if (nextState === 'uploading') {
-      setSelectedFile({
-        name: 'CS301_Algorithms_Midterm_Notes.pdf',
-        meta: '6.4 MB · 24 pages · PDF',
-        sizeLabel: '6.4 MB',
-        badge: 'Uploading 64%',
-        badgeTone: 'primary',
-        progressPct: 64,
-        progressDetail: '4.1 MB of 6.4 MB uploaded',
-        progressLabel: '64%',
-        barTone: 'bg-light-primary dark:bg-dark-primary',
-      })
-    } else if (nextState === 'success') {
-      setSelectedFile({
-        name: 'CS301_Algorithms_Midterm_Notes.pdf',
-        meta: '6.4 MB · 24 pages · PDF',
-        sizeLabel: '6.4 MB',
-        badge: 'Uploaded ✓',
-        badgeTone: 'success',
-        progressPct: 100,
-        progressDetail: '6.4 MB verified & indexed',
-        progressLabel: '100%',
-        barTone: 'bg-success',
-      })
-    } else if (nextState === 'upload-error') {
-      setSelectedFile({
-        name: 'Large_Textbook_Scan.pdf',
-        meta: '29.4 MB · Exceeds 25 MB limit',
-        sizeLabel: '29.4 MB',
-        badge: 'Upload Failed',
-        badgeTone: 'error',
-        progressPct: 42,
-        progressDetail: 'Upload interrupted at 42%',
-        progressLabel: 'Failed',
-        barTone: 'bg-light-error dark:bg-dark-error',
-      })
-    } else if (nextState === 'duplicate') {
-      setSelectedFile({
-        name: 'CS301_Algorithms_Midterm_Notes.pdf',
-        meta: '6.4 MB · Checksum match found',
-        sizeLabel: '6.4 MB',
-        badge: 'Duplicate Found',
-        badgeTone: 'warning',
-        progressPct: 100,
-        progressDetail: 'Matches existing catalog resource',
-        progressLabel: '100%',
-        barTone: 'bg-warning',
-      })
-    }
+    setSubmitError('')
+    setPublishedResource(null)
   }
 
-  function validateAndLoadPdf(file) {
-    setErrors({})
+  function handlePdfSelected(file) {
     setFileError('')
+    setSubmitError('')
+    setPublishedResource(null)
 
-    const isPdf =
-      file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')
-    if (!isPdf) {
-      setFileError(`"${file.name}" is not a PDF. Please upload a .pdf document.`)
+    const validation = validatePdfDocumentFile(file)
+    if (!validation.valid) {
+      setDocumentFile(null)
+      setFileError(validation.message)
       return
     }
 
-    if (file.size > MAX_PDF_BYTES) {
-      setScreenState('upload-error')
-      setSelectedFile({
-        name: file.name,
-        meta: `${(file.size / (1024 * 1024)).toFixed(1)} MB · Exceeds 25 MB limit`,
-        sizeLabel: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
-        badge: 'Upload Failed',
-        badgeTone: 'error',
-        progressPct: 42,
-        progressDetail: 'File exceeds 25 MB limit',
-        progressLabel: 'Failed',
-        barTone: 'bg-light-error dark:bg-dark-error',
-      })
-      return
-    }
-
-    const mb = Math.max(0.1, file.size / (1024 * 1024)).toFixed(1)
-    setScreenState('uploading')
-    setSelectedFile({
-      name: file.name,
-      meta: `${mb} MB · PDF`,
-      sizeLabel: `${mb} MB`,
-      badge: 'Ready for Publish',
-      badgeTone: 'primary',
-      progressPct: 100,
-      progressDetail: `${mb} MB staged locally`,
-      progressLabel: '100%',
-      barTone: 'bg-light-primary dark:bg-dark-primary',
-    })
+    setDocumentFile(file)
   }
 
-  function handlePublish(event) {
+  async function handlePublish(event) {
     event.preventDefault()
-    const nextErrors = {}
+    if (isSubmitting) return
 
-    if (!selectedFile) {
-      setFileError('Please select or drop a PDF file before publishing.')
+    setSubmitError('')
+    setPublishedResource(null)
+
+    const nextErrors = validateResourceFormFields('digital', {
+      title,
+      description,
+      resourceType,
+      department,
+      subject,
+      courseCode,
+      academicYear,
+      authorName,
+      editionOrTerm,
+      visibility,
+      accessPermission,
+      integrityAccepted,
+    })
+
+    const fileValidation = validatePdfDocumentFile(documentFile)
+    if (!fileValidation.valid) {
+      setFileError(fileValidation.message)
     } else {
       setFileError('')
     }
 
-    if (!title.trim()) nextErrors.title = 'Enter a descriptive resource title.'
-    if (!category) nextErrors.category = 'Choose a subject category.'
-    if (!author.trim()) nextErrors.author = 'Specify the author or course instructor.'
-    if (!description.trim()) {
-      nextErrors.description = 'Add a brief description so peers know what is inside.'
-    }
-    if (!integrityAccepted) {
-      nextErrors.integrity =
-        'Please confirm the academic integrity statement before publishing.'
-    }
-
     setErrors(nextErrors)
-    if (!selectedFile || Object.keys(nextErrors).length > 0) {
+    if (!fileValidation.valid || Object.keys(nextErrors).length > 0) {
       return
     }
 
-    const created = createLocalSharedResource({
-      format: 'digital',
-      resourceType,
-      title,
-      category,
-      courseCode: courseCode || 'CS 301',
-      yearLabel: academicYear,
-      editionOrTerm: term || 'Fall 2026',
-      description,
-      accessPermission: permission,
-      visibility,
-      authorName: author,
-      fileName: selectedFile.name,
-      fileSizeLabel: selectedFile.sizeLabel,
-    })
+    setIsSubmitting(true)
+    try {
+      const result = await createDigitalResource({
+        payload: {
+          title,
+          description,
+          resourceType,
+          department,
+          subject,
+          courseCode,
+          academicYear,
+          authorName,
+          editionOrTerm,
+          visibility,
+          accessPermission,
+          integrityAccepted,
+        },
+        documentFile,
+        accessToken,
+        refreshSession,
+      })
 
-    setPublishedResource(created)
-    setScreenState('success')
-    setSelectedFile((prev) =>
-      prev
-        ? {
-            ...prev,
-            badge: 'Published locally ✓',
-            badgeTone: 'success',
-            progressPct: 100,
-            progressDetail: `${prev.sizeLabel} staged in catalog preview`,
-            progressLabel: '100%',
-            barTone: 'bg-success',
+      if (!result.ok || !result.resource) {
+        if (result.errors && Object.keys(result.errors).length > 0) {
+          setErrors(result.errors)
+          if (result.errors.document) {
+            setFileError(result.errors.document)
           }
-        : null,
-    )
+        }
+        if (result.code && result.status >= 400 && result.status < 500 && result.errors?.document === undefined && [413, 415].includes(result.status)) {
+          setFileError(result.message)
+        }
+        setSubmitError(result.message || 'Unable to publish resource. Please review the form.')
+        return
+      }
+
+      setPublishedResource(result.resource)
+      showToast(`"${result.resource.title}" published to campus catalog.`, {
+        tone: 'success',
+      })
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
-  const previewTitle = title.trim() || 'CS 301 Dynamic Programming & Graph Algorithms'
-  const previewAuthor = author.trim() || 'Jordan A.'
-  const previewCategory = category || 'Computer Science'
-  const previewCourse = courseCode.trim() || 'CS 301'
-  const previewTerm = term.trim() || 'Fall 2026'
-  const previewVisibility = visibility.split(' (')[0]
+  const visibilityLabel =
+    VISIBILITY_OPTIONS.find((item) => item.value === visibility)?.label || 'Campus-wide'
+  const permissionLabel =
+    DIGITAL_PERMISSIONS.find((item) => item.value === accessPermission)?.title || 'Downloadable'
 
   return (
     <>
-      {/* Page Header & State Preview Bar */}
+      {/* Page Header & Route Navigation */}
       <div className="flex flex-col gap-gutter-sm">
         <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
           <Link
@@ -276,43 +205,13 @@ export default function ShareResource() {
           </Link>
         </div>
 
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-md">
-          <div className="flex flex-col gap-gutter-xs">
-            <h1 className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">
-              Share a Resource
-            </h1>
-            <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose text-pretty">
-              Upload a verified academic PDF, configure visibility and sharing permissions, and preview how your resource will appear in the campus catalog.
-            </p>
-          </div>
-
-          {/* Interactive State Switcher */}
-          <div className="flex flex-wrap items-center gap-gutter-xs p-gutter-xs rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant self-start lg:self-auto">
-            <span className="px-gutter-xs font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              State:
-            </span>
-            {[
-              { id: 'empty', label: 'Empty' },
-              { id: 'uploading', label: 'Uploading' },
-              { id: 'success', label: 'Success' },
-              { id: 'upload-error', label: 'Upload Error' },
-              { id: 'duplicate', label: 'Duplicate' },
-              { id: 'validation', label: 'Validation' },
-            ].map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => applyScreenState(item.id)}
-                className={`px-gutter-sm py-gutter-xs rounded font-label text-label-sm ${
-                  screenState === item.id
-                    ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
-                    : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
+        <div className="flex flex-col gap-gutter-xs">
+          <h1 className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">
+            Share a Resource
+          </h1>
+          <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose text-pretty">
+            Upload a verified academic PDF, configure visibility and sharing permissions, and publish it directly to the campus catalog.
+          </p>
         </div>
       </div>
 
@@ -323,12 +222,20 @@ export default function ShareResource() {
           aria-label="Resource upload and details"
           className="lg:col-span-7 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-lg"
         >
+          {submitError ? (
+            <AlertBanner
+              tone="error"
+              message={submitError}
+              onDismiss={() => setSubmitError('')}
+            />
+          ) : null}
+
           <form noValidate onSubmit={handlePublish} className="flex flex-col gap-gutter-lg">
             {/* 1. PDF Drag-and-Drop Upload Area */}
             <div className="flex flex-col gap-gutter-sm">
               <div className="flex items-center justify-between gap-gutter-sm">
                 <span className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
-                  PDF Document
+                  PDF Document <span className="text-light-error dark:text-dark-error">*</span>
                 </span>
                 <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   PDF only · Max 25 MB
@@ -339,7 +246,7 @@ export default function ShareResource() {
               <div
                 onDragOver={(event) => {
                   event.preventDefault()
-                  setDragActive(true)
+                  if (!isSubmitting) setDragActive(true)
                 }}
                 onDragLeave={(event) => {
                   event.preventDefault()
@@ -348,8 +255,9 @@ export default function ShareResource() {
                 onDrop={(event) => {
                   event.preventDefault()
                   setDragActive(false)
+                  if (isSubmitting) return
                   const dropped = event.dataTransfer?.files?.[0]
-                  if (dropped) validateAndLoadPdf(dropped)
+                  if (dropped) handlePdfSelected(dropped)
                 }}
                 className={`p-gutter-lg rounded-md border border-dashed bg-light-surface-container-low dark:bg-dark-surface-container-low flex flex-col items-center text-center gap-gutter-sm transition-colors duration-state-change ease-state-change ${
                   dragActive
@@ -380,28 +288,28 @@ export default function ShareResource() {
                       id="pdf-file-input"
                       type="file"
                       accept=".pdf,application/pdf"
+                      disabled={isSubmitting}
                       onChange={(event) => {
                         const file = event.target.files?.[0]
-                        if (file) validateAndLoadPdf(file)
+                        if (file) handlePdfSelected(file)
                         event.target.value = ''
                       }}
                       className="hidden"
                     />
                   </label>
-                  <Button
-                    variant="secondary"
-                    size="md"
-                    onClick={() => applyScreenState('uploading')}
-                  >
-                    Use Sample PDF
-                  </Button>
                 </div>
               </div>
 
-              {fileError ? <AlertBanner tone="error" message={fileError} /> : null}
+              {fileError ? (
+                <AlertBanner
+                  tone="error"
+                  message={fileError}
+                  onDismiss={() => setFileError('')}
+                />
+              ) : null}
 
-              {/* Selected File & Upload Progress Indicator */}
-              {selectedFile ? (
+              {/* Selected File Status */}
+              {documentFile ? (
                 <div className="p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
                   <div className="flex items-start justify-between gap-gutter-sm">
                     <div className="flex items-center gap-gutter-sm min-w-0">
@@ -412,22 +320,39 @@ export default function ShareResource() {
                       </span>
                       <div className="flex flex-col min-w-0">
                         <span className="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface break-all">
-                          {selectedFile.name}
+                          {documentFile.name}
                         </span>
                         <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                          {selectedFile.meta}
+                          {formatFileSize(documentFile.size)} · PDF
                         </span>
                       </div>
                     </div>
                     <div className="flex items-center gap-gutter-xs shrink-0">
-                      <StatusChip tone={selectedFile.badgeTone} mono>
-                        {selectedFile.badge}
+                      <StatusChip
+                        tone={
+                          isSubmitting
+                            ? 'primary'
+                            : publishedResource
+                              ? 'success'
+                              : 'primary'
+                        }
+                        mono
+                      >
+                        {isSubmitting
+                          ? 'Uploading...'
+                          : publishedResource
+                            ? 'Published ✓'
+                            : 'Ready to Upload'}
                       </StatusChip>
                       <button
                         type="button"
-                        onClick={() => applyScreenState('empty')}
+                        disabled={isSubmitting}
+                        onClick={() => {
+                          setDocumentFile(null)
+                          setFileError('')
+                        }}
                         aria-label="Remove selected file"
-                        className="w-8 h-8 rounded inline-flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-error dark:hover:text-dark-error hover:bg-light-surface-container dark:hover:bg-dark-surface-container"
+                        className="w-8 h-8 rounded inline-flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-error dark:hover:text-dark-error hover:bg-light-surface-container dark:hover:bg-dark-surface-container disabled:opacity-50"
                       >
                         <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                           close
@@ -435,18 +360,11 @@ export default function ShareResource() {
                       </button>
                     </div>
                   </div>
-                  <div className="flex flex-col gap-gutter-xs">
+                  {isSubmitting ? (
                     <div className="w-full h-2 rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden">
-                      <div
-                        className={`h-2 rounded-full transition-all duration-surface-enter ease-surface-enter ${selectedFile.barTone}`}
-                        style={{ width: `${selectedFile.progressPct}%` }}
-                      />
+                      <div className="h-2 w-2/3 rounded-full bg-light-primary dark:bg-dark-primary animate-pulse" />
                     </div>
-                    <div className="flex items-center justify-between font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                      <span>{selectedFile.progressDetail}</span>
-                      <span>{selectedFile.progressLabel}</span>
-                    </div>
-                  </div>
+                  ) : null}
                 </div>
               ) : null}
             </div>
@@ -524,27 +442,50 @@ export default function ShareResource() {
 
               <label className="flex flex-col gap-gutter-xs">
                 <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-                  Subject / Category <span className="text-light-error dark:text-dark-error">*</span>
+                  Department <span className="text-light-error dark:text-dark-error">*</span>
                 </span>
                 <select
-                  id="input-category"
-                  value={category}
+                  id="input-department"
+                  value={department}
                   onChange={(event) => {
-                    setCategory(event.target.value)
-                    if (errors.category) setErrors((prev) => ({ ...prev, category: '' }))
+                    setDepartment(event.target.value)
+                    if (errors.department) setErrors((prev) => ({ ...prev, department: '' }))
                   }}
                   className="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary"
                 >
-                  <option value="">Select subject...</option>
-                  {SUBJECT_CATEGORIES.map((subj) => (
-                    <option key={subj} value={subj}>
-                      {subj}
+                  <option value="">Select department...</option>
+                  {RESOURCE_DEPARTMENTS.map((dept) => (
+                    <option key={dept} value={dept}>
+                      {dept}
                     </option>
                   ))}
                 </select>
-                {errors.category ? (
+                {errors.department ? (
                   <span role="alert" className="font-body text-body-sm text-light-error dark:text-dark-error">
-                    {errors.category}
+                    {errors.department}
+                  </span>
+                ) : null}
+              </label>
+
+              <label className="flex flex-col gap-gutter-xs">
+                <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+                  Subject <span className="text-light-error dark:text-dark-error">*</span>
+                </span>
+                <input
+                  id="input-subject"
+                  type="text"
+                  required
+                  value={subject}
+                  onChange={(event) => {
+                    setSubject(event.target.value)
+                    if (errors.subject) setErrors((prev) => ({ ...prev, subject: '' }))
+                  }}
+                  placeholder="e.g., Data Structures & Algorithms"
+                  className="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary"
+                />
+                {errors.subject ? (
+                  <span role="alert" className="font-body text-body-sm text-light-error dark:text-dark-error">
+                    {errors.subject}
                   </span>
                 ) : null}
               </label>
@@ -557,17 +498,17 @@ export default function ShareResource() {
                   id="input-author"
                   type="text"
                   required
-                  value={author}
+                  value={authorName}
                   onChange={(event) => {
-                    setAuthor(event.target.value)
-                    if (errors.author) setErrors((prev) => ({ ...prev, author: '' }))
+                    setAuthorName(event.target.value)
+                    if (errors.authorName) setErrors((prev) => ({ ...prev, authorName: '' }))
                   }}
-                  placeholder="e.g., Prof. R. Patel / Jordan A."
+                  placeholder="e.g., Prof. R. Patel or contributor name"
                   className="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary"
                 />
-                {errors.author ? (
+                {errors.authorName ? (
                   <span role="alert" className="font-body text-body-sm text-light-error dark:text-dark-error">
-                    {errors.author}
+                    {errors.authorName}
                   </span>
                 ) : null}
               </label>
@@ -580,45 +521,59 @@ export default function ShareResource() {
                   id="input-course"
                   type="text"
                   value={courseCode}
-                  onChange={(event) => setCourseCode(event.target.value)}
+                  onChange={(event) => {
+                    setCourseCode(event.target.value)
+                    if (errors.courseCode) setErrors((prev) => ({ ...prev, courseCode: '' }))
+                  }}
                   placeholder="e.g., CS 301"
                   className="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary"
                 />
+                {errors.courseCode ? (
+                  <span role="alert" className="font-body text-body-sm text-light-error dark:text-dark-error">
+                    {errors.courseCode}
+                  </span>
+                ) : null}
               </label>
 
-              <div className="grid grid-cols-2 gap-gutter-sm">
-                <label className="flex flex-col gap-gutter-xs">
-                  <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-                    Academic year
-                  </span>
-                  <select
-                    id="input-year"
-                    value={academicYear}
-                    onChange={(event) => setAcademicYear(event.target.value)}
-                    className="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface"
-                  >
-                    {ACADEMIC_YEARS.map((yr) => (
-                      <option key={yr} value={yr}>
-                        {yr}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+              <label className="flex flex-col gap-gutter-xs">
+                <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+                  Academic year <span className="text-light-error dark:text-dark-error">*</span>
+                </span>
+                <select
+                  id="input-year"
+                  value={academicYear}
+                  onChange={(event) => setAcademicYear(event.target.value)}
+                  className="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface"
+                >
+                  {ACADEMIC_YEARS.map((yr) => (
+                    <option key={yr} value={yr}>
+                      {yr}
+                    </option>
+                  ))}
+                </select>
+              </label>
 
-                <label className="flex flex-col gap-gutter-xs">
-                  <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-                    Term / Edition
+              <label className="flex flex-col gap-gutter-xs">
+                <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+                  Term / Edition
+                </span>
+                <input
+                  id="input-term"
+                  type="text"
+                  value={editionOrTerm}
+                  onChange={(event) => {
+                    setEditionOrTerm(event.target.value)
+                    if (errors.editionOrTerm) setErrors((prev) => ({ ...prev, editionOrTerm: '' }))
+                  }}
+                  placeholder="e.g., Fall 2026"
+                  className="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant"
+                />
+                {errors.editionOrTerm ? (
+                  <span role="alert" className="font-body text-body-sm text-light-error dark:text-dark-error">
+                    {errors.editionOrTerm}
                   </span>
-                  <input
-                    id="input-term"
-                    type="text"
-                    value={term}
-                    onChange={(event) => setTerm(event.target.value)}
-                    placeholder="Fall 2026"
-                    className="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant"
-                  />
-                </label>
-              </div>
+                ) : null}
+              </label>
             </div>
 
             <label className="flex flex-col gap-gutter-xs">
@@ -634,7 +589,7 @@ export default function ShareResource() {
                   setDescription(event.target.value)
                   if (errors.description) setErrors((prev) => ({ ...prev, description: '' }))
                 }}
-                placeholder="Summarize chapters covered, key problem sets, or exam topics included in this PDF..."
+                placeholder="Summarize chapters covered, key problem sets, or exam topics included in this PDF (at least 10 characters)..."
                 className="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary"
               />
               {errors.description ? (
@@ -661,9 +616,11 @@ export default function ShareResource() {
                     onChange={(event) => setVisibility(event.target.value)}
                     className="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface"
                   >
-                    <option value="Campus-wide (bitsathy.ac.in)">Campus-wide (bitsathy.ac.in)</option>
-                    <option value="Department only">Department only</option>
-                    <option value="Course-specific">Course-specific (enrolled peers)</option>
+                    {VISIBILITY_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
                   </select>
                 </label>
 
@@ -673,12 +630,15 @@ export default function ShareResource() {
                   </span>
                   <select
                     id="input-permission"
-                    value={permission}
-                    onChange={(event) => setPermission(event.target.value)}
+                    value={accessPermission}
+                    onChange={(event) => setAccessPermission(event.target.value)}
                     className="w-full rounded border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface"
                   >
-                    <option value="Downloadable">Downloadable (PDF + AI Tutor Q&amp;A)</option>
-                    <option value="View-only">View-only (In-browser reader)</option>
+                    {DIGITAL_PERMISSIONS.map((perm) => (
+                      <option key={perm.value} value={perm.value}>
+                        {perm.label}
+                      </option>
+                    ))}
                   </select>
                 </label>
               </div>
@@ -690,7 +650,9 @@ export default function ShareResource() {
                   checked={integrityAccepted}
                   onChange={(event) => {
                     setIntegrityAccepted(event.target.checked)
-                    if (errors.integrity) setErrors((prev) => ({ ...prev, integrity: '' }))
+                    if (errors.integrityAccepted) {
+                      setErrors((prev) => ({ ...prev, integrityAccepted: '' }))
+                    }
                   }}
                   className="mt-1 rounded-sm border-light-outline dark:border-dark-outline text-light-primary dark:text-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary"
                 />
@@ -698,28 +660,35 @@ export default function ShareResource() {
                   I confirm this material complies with institutional academic integrity guidelines and I have permission to share it.
                 </span>
               </label>
-              {errors.integrity ? (
+              {errors.integrityAccepted ? (
                 <span role="alert" className="font-body text-body-sm text-light-error dark:text-dark-error">
-                  {errors.integrity}
+                  {errors.integrityAccepted}
                 </span>
               ) : null}
             </div>
 
             {/* Submit Actions */}
             <div className="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
-              <Button variant="secondary" size="lg" onClick={() => applyScreenState('empty')}>
+              <Button variant="secondary" size="lg" disabled={isSubmitting} onClick={resetForm}>
                 Reset Form
               </Button>
-              <Button type="submit" variant="primary" size="lg" icon="publish" className="w-full sm:w-auto">
-                Publish Resource
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                icon="publish"
+                disabled={isSubmitting}
+                className="w-full sm:w-auto"
+              >
+                {isSubmitting ? 'Publishing...' : 'Publish Resource'}
               </Button>
             </div>
           </form>
         </section>
 
-        {/* Right Column: PDF Preview & Upload Feedback States */}
+        {/* Right Column: Live Summary Preview & Submission Status */}
         <aside aria-label="PDF preview and upload status" className="lg:col-span-5 flex flex-col gap-gutter-md">
-          {screenState === 'success' ? (
+          {publishedResource ? (
             <div className="p-gutter-md rounded-lg bg-success-container text-on-success-container border border-success/30 flex flex-col gap-gutter-sm">
               <div className="flex items-start gap-gutter-sm">
                 <span className="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">
@@ -727,35 +696,29 @@ export default function ShareResource() {
                 </span>
                 <div className="flex flex-col gap-gutter-xs">
                   <span className="font-headline text-title-md">
-                    {publishedResource
-                      ? 'Resource Staged in Local Catalog'
-                      : 'Resource Published to Catalog'}
+                    Resource Published to Catalog
                   </span>
                   <span className="font-body text-body-sm">
-                    {publishedResource
-                      ? `"${publishedResource.title}" was added to the local preview catalog (backend API not connected yet).`
-                      : 'Your PDF is live for verified bitsathy.ac.in students and ready for AI Tutor Q&A.'}
+                    &ldquo;{publishedResource.title}&rdquo; is now saved and discoverable by authorized campus peers.
                   </span>
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
                 <Link
-                  to={publishedResource ? `/resources/${publishedResource.id}` : '/discover'}
+                  to={`/resources/${publishedResource.id}`}
                   className="px-gutter-md py-gutter-xs rounded bg-success text-on-success font-label text-label-md"
                 >
-                  {publishedResource ? 'View Listing' : 'View in Catalog'}
+                  View Listing
                 </Link>
-                {publishedResource ? (
-                  <Link
-                    to="/discover"
-                    className="px-gutter-md py-gutter-xs rounded border border-on-success-container/30 font-label text-label-md"
-                  >
-                    Open Catalog
-                  </Link>
-                ) : null}
+                <Link
+                  to="/discover"
+                  className="px-gutter-md py-gutter-xs rounded border border-on-success-container/30 font-label text-label-md"
+                >
+                  Open Catalog
+                </Link>
                 <button
                   type="button"
-                  onClick={() => applyScreenState('empty')}
+                  onClick={resetForm}
                   className="px-gutter-md py-gutter-xs rounded border border-on-success-container/30 font-label text-label-md"
                 >
                   Share Another
@@ -764,70 +727,7 @@ export default function ShareResource() {
             </div>
           ) : null}
 
-          {screenState === 'upload-error' ? (
-            <div className="p-gutter-md rounded-lg bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container border border-light-error dark:border-dark-error flex flex-col gap-gutter-sm">
-              <div className="flex items-start gap-gutter-sm">
-                <span className="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">
-                  cloud_off
-                </span>
-                <div className="flex flex-col gap-gutter-xs">
-                  <span className="font-headline text-title-md">Upload Failed</span>
-                  <span className="font-body text-body-sm">
-                    Connection interrupted at 42% while uploading Large_Textbook_Scan.pdf (29.4 MB). Ensure the file is under 25 MB and retry.
-                  </span>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
-                <button
-                  type="button"
-                  onClick={() => applyScreenState('uploading')}
-                  className="px-gutter-md py-gutter-xs rounded bg-light-error dark:bg-dark-error text-light-on-error dark:text-dark-on-error font-label text-label-md"
-                >
-                  Retry Upload
-                </button>
-                <button
-                  type="button"
-                  onClick={() => applyScreenState('empty')}
-                  className="px-gutter-md py-gutter-xs rounded border border-light-error/40 dark:border-dark-error/40 font-label text-label-md"
-                >
-                  Choose Different File
-                </button>
-              </div>
-            </div>
-          ) : null}
-
-          {screenState === 'duplicate' ? (
-            <div className="p-gutter-md rounded-lg bg-warning-container text-on-warning-container border border-warning/40 flex flex-col gap-gutter-sm">
-              <div className="flex items-start gap-gutter-sm">
-                <span className="material-symbols-outlined text-headline-md shrink-0" aria-hidden="true">
-                  content_copy
-                </span>
-                <div className="flex flex-col gap-gutter-xs">
-                  <span className="font-headline text-title-md">Duplicate Resource Detected</span>
-                  <span className="font-body text-body-sm">
-                    An identical PDF (CS301_Algorithms_Midterm_Notes.pdf) was already shared by Maya Krishnan on Nov 18.
-                  </span>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
-                <Link
-                  to="/resources/intro-to-algorithms"
-                  className="px-gutter-md py-gutter-xs rounded bg-warning text-on-warning font-label text-label-md"
-                >
-                  Open Existing Resource
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => applyScreenState('empty')}
-                  className="px-gutter-md py-gutter-xs rounded border border-on-warning-container/30 font-label text-label-md"
-                >
-                  Upload Different PDF
-                </button>
-              </div>
-            </div>
-          ) : null}
-
-          {/* PDF Preview Card */}
+          {/* PDF Summary Preview Card */}
           <div className="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-md">
             <div className="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant">
               <div className="flex items-center gap-gutter-xs">
@@ -835,15 +735,15 @@ export default function ShareResource() {
                   preview
                 </span>
                 <span className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
-                  PDF Preview
+                  Listing Summary
                 </span>
               </div>
               <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                {selectedFile ? selectedFile.sizeLabel : screenState === 'validation' ? 'Validation required' : 'No file loaded'}
+                {documentFile ? formatFileSize(documentFile.size) : 'No file selected'}
               </span>
             </div>
 
-            {!selectedFile ? (
+            {!documentFile ? (
               <div className="py-section px-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-dashed border-light-outline-variant dark:border-dark-outline-variant flex flex-col items-center text-center gap-gutter-sm">
                 <span
                   className="material-symbols-outlined text-display-lg-mobile text-light-on-surface-variant dark:text-dark-on-surface-variant"
@@ -852,10 +752,10 @@ export default function ShareResource() {
                   find_in_page
                 </span>
                 <span className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
-                  PDF preview will appear here
+                  PDF summary will appear here
                 </span>
                 <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-xs">
-                  Select or drop a PDF on the left to inspect its first page, file size, and catalog summary card.
+                  Select or drop a PDF on the left to review its filename, size, and catalog metadata before publishing.
                 </span>
               </div>
             ) : (
@@ -864,23 +764,29 @@ export default function ShareResource() {
                   <div className="flex items-center justify-between gap-gutter-sm">
                     <StatusChip tone="primary">{resourceType}</StatusChip>
                     <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                      {previewCourse} · Page 1
+                      {courseCode.trim() ? courseCode.trim().toUpperCase() : academicYear}
                     </span>
                   </div>
                   <div className="p-gutter-md rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
                     <span className="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">
-                      {previewTitle}
+                      {title.trim() || 'Untitled PDF Resource'}
                     </span>
                     <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                      By {previewAuthor} · {previewCategory} · {previewTerm}
+                      {[
+                        authorName.trim() ? `By ${authorName.trim()}` : null,
+                        department || null,
+                        subject.trim() || null,
+                        editionOrTerm.trim() || null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ') || 'Complete the form fields to preview metadata'}
                     </span>
                     <div className="pt-gutter-xs border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
-                      <span className="font-mono text-mono-sm text-light-primary dark:text-dark-primary">
-                        {selectedFile.name}
+                      <span className="font-mono text-mono-sm text-light-primary dark:text-dark-primary break-all">
+                        {documentFile.name}
                       </span>
                       <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
-                        {description.trim() ||
-                          'Recurrence relations, worked examples, and key topic notes ready for peer discovery.'}
+                        {description.trim() || 'Description will appear in catalog discovery.'}
                       </p>
                     </div>
                   </div>
@@ -893,7 +799,7 @@ export default function ShareResource() {
                       Visibility
                     </span>
                     <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-                      {previewVisibility}
+                      {visibilityLabel}
                     </span>
                   </div>
                   <div className="p-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
@@ -901,7 +807,7 @@ export default function ShareResource() {
                       Access
                     </span>
                     <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-                      {permission}
+                      {permissionLabel}
                     </span>
                   </div>
                 </div>

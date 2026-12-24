@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../routes/hooks/useAuth'
+import { useToast } from '../../routes/hooks/useToast'
 import { ThemeToggle } from '../common/ThemeToggle'
 
 const STUDENT_NAV_ITEMS = [
@@ -19,16 +21,50 @@ const STUDENT_NAV_ITEMS = [
 const DEFAULT_STUDENT = { initials: 'ST', name: 'Student', rating: null }
 const EMPTY_NOTIFICATIONS = []
 
+function getInitials(fullName) {
+  if (typeof fullName !== 'string' || !fullName.trim()) return 'ST'
+  const parts = fullName.trim().split(/\s+/)
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+}
+
 export function StudentLayout({
   children,
-  student = DEFAULT_STUDENT,
+  student: studentOverride,
   unreadMessagesCount = 0,
   notifications: initialNotifications = EMPTY_NOTIFICATIONS,
   onMarkAllRead,
 }) {
+  const navigate = useNavigate()
+  const { user, logout } = useAuth()
+  const { showToast } = useToast()
+
+  const student =
+    studentOverride ||
+    (user
+      ? {
+          initials: getInitials(user.fullName),
+          name: user.fullName || 'Student',
+          rating: user.rating ?? null,
+        }
+      : DEFAULT_STUDENT)
+
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [locallyReadIds, setLocallyReadIds] = useState([])
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
   const popoverWrapperRef = useRef(null)
+
+  async function handleSignOut() {
+    if (isLoggingOut) return
+    setIsLoggingOut(true)
+    try {
+      await logout()
+      showToast('Signed out successfully.', { tone: 'info' })
+      navigate('/sign-in', { replace: true })
+    } finally {
+      setIsLoggingOut(false)
+    }
+  }
 
   const notifications = initialNotifications.map((item) =>
     locallyReadIds.includes(item.id) ? { ...item, read: true } : item,
@@ -268,6 +304,19 @@ export function StudentLayout({
                 </span>
               ) : null}
             </Link>
+
+            <button
+              type="button"
+              onClick={handleSignOut}
+              disabled={isLoggingOut}
+              aria-label="Sign out"
+              title="Sign out"
+              className="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:text-light-error dark:hover:text-dark-error hover:border-light-error dark:hover:border-dark-error disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary transition-colors duration-state-change ease-state-change shrink-0"
+            >
+              <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                logout
+              </span>
+            </button>
           </div>
         </div>
       </header>

@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { PasswordField } from '../../components/auth/PasswordField'
 import { AlertBanner } from '../../components/common/AlertBanner'
 import { Button } from '../../components/common/Button'
 import { AuthLayout } from '../../components/layout/AuthLayout'
+import { useToast } from '../../routes/hooks/useToast'
 import {
-  INSTITUTIONAL_EMAIL_FORMAT,
-  isInstitutionalEmail,
+  requestPasswordReset,
+  resetAccountPassword,
+  verifyPasswordResetOtp,
+} from '../../routes/services/authService'
+import {
+  GENERAL_INSTITUTIONAL_EMAIL_FORMAT,
+  isAnyInstitutionalEmail,
 } from '../../routes/services/authValidation'
 
 const RESET_STEPS = [
@@ -16,57 +22,94 @@ const RESET_STEPS = [
 ]
 
 export default function ForgotPassword() {
+  const navigate = useNavigate()
+  const { showToast } = useToast()
+
   const [step, setStep] = useState(1)
   const [email, setEmail] = useState('')
   const [emailError, setEmailError] = useState('')
 
   const [otpDigits, setOtpDigits] = useState(['', '', '', '', '', ''])
   const [otpError, setOtpError] = useState('')
+  const [resendCooldown, setResendCooldown] = useState(0)
 
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [passwordError, setPasswordError] = useState('')
 
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isResending, setIsResending] = useState(false)
   const [resetComplete, setResetComplete] = useState(false)
-  const [previewErrorsOn, setPreviewErrorsOn] = useState(false)
 
   const otpInputRefs = useRef([])
-  const submitTimerRef = useRef(null)
+  const normalizedEmail = email.trim().toLowerCase()
 
   useEffect(() => {
     document.title = 'AccessHub — Forgot Password'
-    return () => {
-      if (submitTimerRef.current) {
-        clearTimeout(submitTimerRef.current)
-      }
-    }
   }, [])
 
-  const runDelayed = (fn) => {
-    if (submitTimerRef.current) {
-      clearTimeout(submitTimerRef.current)
-    }
-    setIsSubmitting(true)
-    submitTimerRef.current = setTimeout(() => {
-      setIsSubmitting(false)
-      fn()
-    }, 350)
-  }
+  useEffect(() => {
+    if (resendCooldown <= 0) return undefined
+    const interval = setInterval(() => {
+      setResendCooldown((prev) => (prev <= 1 ? 0 : prev - 1))
+    }, 1000)
+    return () => clearInterval(interval)
+  }, [resendCooldown])
 
-  const handleStep1Submit = (event) => {
+  const handleStep1Submit = async (event) => {
     event.preventDefault()
-    const trimmed = email.trim()
-    if (!trimmed || !isInstitutionalEmail(trimmed)) {
+    if (isSubmitting) return
+
+    if (!normalizedEmail || !isAnyInstitutionalEmail(normalizedEmail)) {
       setEmailError(
-        `Please enter your institutional email (${INSTITUTIONAL_EMAIL_FORMAT}).`,
+        `Please enter your institutional email (${GENERAL_INSTITUTIONAL_EMAIL_FORMAT}).`,
       )
       return
     }
+
     setEmailError('')
-    runDelayed(() => {
-      setStep(2)
-    })
+    setIsSubmitting(true)
+    try {
+      const result = await requestPasswordReset({ email: normalizedEmail })
+      if (result.ok) {
+        setResendCooldown(result.retryAfterSeconds || 60)
+        showToast(result.message, { tone: 'success' })
+        setStep(2)
+        return
+      }
+
+      if (result.status === 429 && result.retryAfterSeconds > 0) {
+        setResendCooldown(result.retryAfterSeconds)
+      }
+      setEmailError(result.message)
+      showToast(result.message, { tone: 'error' })
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const handleResendResetCode = async () => {
+    if (resendCooldown > 0 || isResending) return
+    setIsResending(true)
+    setOtpError('')
+    try {
+      const result = await requestPasswordReset({ email: normalizedEmail })
+      if (result.ok) {
+        setResendCooldown(result.retryAfterSeconds || 60)
+        setOtpDigits(['', '', '', '', '', ''])
+        showToast('If eligible, a new password reset code has been sent.', {
+          tone: 'success',
+        })
+        otpInputRefs.current[0]?.focus()
+        return
+      }
+      if (result.status === 429 && result.retryAfterSeconds > 0) {
+        setResendCooldown(result.retryAfterSeconds)
+      }
+      setOtpError(result.message)
+    } finally {
+      setIsResending(false)
+    }
   }
 
   const handleOtpChange = (index, rawVal) => {
@@ -99,52 +142,79 @@ export default function ForgotPassword() {
     setOtpError('')
   }
 
-  const handleStep2Submit = (event) => {
+  const handleStep2Submit = async (event) => {
     event.preventDefault()
+    if (isSubmitting) return
+
     const code = otpDigits.join('')
-    if (code.length < 6 || code === '000000') {
-      setOtpError(
-        'Invalid or expired reset code. Enter any 6 digits (except 000000) for local preview.',
-      )
+    if (code.length < 6) {
+      setOtpError('Please enter all 6 digits of your password reset code.')
       return
     }
+
     setOtpError('')
-    runDelayed(() => {
-      setStep(3)
-    })
+    setIsSubmitting(true)
+    try {
+      const result = await verifyPasswordResetOtp({
+        email: normalizedEmail,
+        otp: code,
+      })
+      if (result.ok) {
+        setStep(3)
+        return
+      }
+      setOtpError(result.message)
+      if (result.networkError) {
+        showToast(result.message, { tone: 'error' })
+      }
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
-  const handleStep3Submit = (event) => {
+  const handleStep3Submit = async (event) => {
     event.preventDefault()
+    if (isSubmitting) return
+
     if (newPassword.length < 8) {
       setPasswordError('New password must be at least 8 characters.')
+      return
+    }
+    if (newPassword.length > 128) {
+      setPasswordError('New password must be 128 characters or fewer.')
       return
     }
     if (newPassword !== confirmPassword) {
       setPasswordError('Passwords do not match. Please re-enter both fields.')
       return
     }
-    setPasswordError('')
-    runDelayed(() => {
-      setResetComplete(true)
-    })
-  }
 
-  const handleTogglePreviewErrors = () => {
-    const next = !previewErrorsOn
-    setPreviewErrorsOn(next)
-    if (next) {
-      setEmailError(
-        `Please enter your institutional email (${INSTITUTIONAL_EMAIL_FORMAT}).`,
-      )
-      setOtpError(
-        'Invalid or expired reset code. Check your institutional inbox or request a new OTP.',
-      )
-      setPasswordError('Passwords do not match. Please re-enter both fields.')
-    } else {
-      setEmailError('')
-      setOtpError('')
-      setPasswordError('')
+    setPasswordError('')
+    setIsSubmitting(true)
+    try {
+      const result = await resetAccountPassword({
+        email: normalizedEmail,
+        otp: otpDigits.join(''),
+        newPassword,
+        confirmPassword,
+      })
+
+      if (result.ok) {
+        setResetComplete(true)
+        showToast('Password updated successfully! Please sign in.', {
+          tone: 'success',
+        })
+        navigate('/sign-in', {
+          replace: true,
+          state: { verifiedEmail: normalizedEmail },
+        })
+        return
+      }
+
+      setPasswordError(result.message)
+      showToast(result.message, { tone: 'error' })
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
@@ -160,7 +230,7 @@ export default function ForgotPassword() {
   return (
     <AuthLayout
       headerAction={headerAction}
-      footerNote="Local frontend preview only. No reset email is sent and no password is updated until backend auth is connected."
+      footerNote="Reset verification codes expire after 5 minutes. Updating your password signs out all active sessions."
     >
       <section
         aria-labelledby="forgot-heading"
@@ -170,18 +240,21 @@ export default function ForgotPassword() {
         <nav aria-label="Password reset steps" className="grid grid-cols-3 gap-gutter-xs">
           {RESET_STEPS.map((item) => {
             const isCurrent = step === item.id
+            const canJumpBack = item.id < step && !resetComplete
             return (
               <button
                 key={item.id}
                 type="button"
+                disabled={!canJumpBack && !isCurrent}
                 onClick={() => {
-                  setResetComplete(false)
-                  setStep(item.id)
+                  if (canJumpBack) {
+                    setStep(item.id)
+                  }
                 }}
                 className={`py-gutter-xs px-gutter-xs sm:px-gutter-sm rounded font-label text-label-sm tabular-nums text-center whitespace-nowrap transition-colors duration-state-change ease-state-change ${
                   isCurrent
                     ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
-                    : 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant'
+                    : 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant disabled:opacity-70'
                 }`}
               >
                 {item.label}
@@ -201,7 +274,7 @@ export default function ForgotPassword() {
                 Reset your password
               </h1>
               <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
-                Enter your institutional email address to preview the password reset verification steps.
+                Enter your verified institutional email address to receive a 6-digit password reset code.
               </p>
             </header>
 
@@ -241,7 +314,7 @@ export default function ForgotPassword() {
                 fullWidth
                 disabled={isSubmitting}
               >
-                {isSubmitting ? 'Preparing Preview Code...' : 'Send Verification Code'}
+                {isSubmitting ? 'Sending Reset Code...' : 'Send Verification Code'}
               </Button>
             </form>
           </div>
@@ -258,9 +331,9 @@ export default function ForgotPassword() {
                 Verify reset code
               </h1>
               <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
-                Local preview step for{' '}
+                Enter the 6-digit password reset code sent to{' '}
                 <span className="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface break-all">
-                  {email.trim() || 'jordan.cs23@bitsathy.ac.in'}
+                  {normalizedEmail}
                 </span>
                 .
               </p>
@@ -284,6 +357,7 @@ export default function ForgotPassword() {
                       }}
                       type="text"
                       inputMode="numeric"
+                      autoComplete={index === 0 ? 'one-time-code' : 'off'}
                       maxLength={1}
                       value={digit}
                       placeholder="•"
@@ -310,9 +384,29 @@ export default function ForgotPassword() {
                 fullWidth
                 disabled={isSubmitting}
               >
-                {isSubmitting ? 'Checking Preview Code...' : 'Verify Code'}
+                {isSubmitting ? 'Verifying Code...' : 'Verify Code'}
               </Button>
             </form>
+
+            <div className="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+              <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                {resendCooldown > 0
+                  ? `Resend available in ${resendCooldown}s`
+                  : "Didn't receive the code?"}
+              </span>
+              <button
+                type="button"
+                onClick={handleResendResetCode}
+                disabled={resendCooldown > 0 || isResending}
+                className="font-label text-label-md text-light-primary dark:text-dark-primary hover:underline disabled:opacity-50 disabled:no-underline"
+              >
+                {isResending
+                  ? 'Sending...'
+                  : resendCooldown > 0
+                    ? `Resend (${resendCooldown}s)`
+                    : 'Resend Code'}
+              </button>
+            </div>
           </div>
         ) : null}
 
@@ -335,8 +429,8 @@ export default function ForgotPassword() {
               <div className="flex flex-col gap-gutter-md">
                 <AlertBanner
                   tone="success"
-                  title="Password reset preview complete"
-                  message="Frontend validation succeeded. Connect backend authentication to save a real password change."
+                  title="Password updated"
+                  message="Your password has been updated and previous sessions were signed out."
                 />
                 <Link
                   to="/sign-in"
@@ -381,26 +475,12 @@ export default function ForgotPassword() {
                   fullWidth
                   disabled={isSubmitting}
                 >
-                  {isSubmitting ? 'Updating Preview...' : 'Update Password'}
+                  {isSubmitting ? 'Updating Password...' : 'Update Password'}
                 </Button>
               </form>
             )}
           </div>
         ) : null}
-
-        {/* Validation Preview Bar */}
-        <div className="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
-          <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            Validation preview
-          </span>
-          <button
-            type="button"
-            onClick={handleTogglePreviewErrors}
-            className="font-label text-label-md text-light-primary dark:text-dark-primary hover:underline"
-          >
-            {previewErrorsOn ? 'Clear step error' : 'Show step error'}
-          </button>
-        </div>
       </section>
     </AuthLayout>
   )

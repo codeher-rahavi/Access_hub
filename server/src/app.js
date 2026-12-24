@@ -4,16 +4,32 @@ import express from 'express'
 import mongoose from 'mongoose'
 import { errorMiddleware } from './middleware/errorMiddleware.js'
 import { notFoundMiddleware } from './middleware/notFoundMiddleware.js'
+import { getAllowedOrigins } from './middleware/csrfMiddleware.js'
 import authRoutes from './routes/authRoutes.js'
+import resourceRoutes from './routes/resourceRoutes.js'
 
 const app = express()
 
-const allowedOrigin = process.env.CLIENT_URL || 'http://localhost:5173'
+const allowedOrigins = getAllowedOrigins()
 
 app.use(
   cors({
-    origin: allowedOrigin,
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true)
+      }
+      const corsErr = new Error('Origin not allowed by CORS')
+      corsErr.statusCode = 403
+      return callback(corsErr)
+    },
     credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'X-Requested-With',
+      'X-CSRF-Token',
+    ],
   }),
 )
 
@@ -44,6 +60,7 @@ app.get('/api/health', (req, res) => {
 })
 
 app.use('/api/auth', authRoutes)
+app.use('/api/resources', resourceRoutes)
 
 app.use(notFoundMiddleware)
 app.use(errorMiddleware)

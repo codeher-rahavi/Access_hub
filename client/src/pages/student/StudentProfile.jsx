@@ -5,7 +5,9 @@ import { Button } from '../../components/common/Button'
 import { ConfirmDialog } from '../../components/common/ConfirmDialog'
 import { StatusChip } from '../../components/common/StatusChip'
 import { Toast } from '../../components/common/Toast'
+import { useAuth } from '../../routes/hooks/useAuth'
 import { useTheme } from '../../routes/hooks/useTheme'
+import { useToast } from '../../routes/hooks/useToast'
 import {
   PROFILE_ACADEMIC_YEARS,
   PROFILE_DEPARTMENTS,
@@ -57,6 +59,8 @@ function buildFormDraft(profile) {
 
 export default function StudentProfile() {
   const navigate = useNavigate()
+  const { logout } = useAuth()
+  const { showToast: showGlobalToast } = useToast()
   const { theme, setTheme } = useTheme()
   const fullNameInputRef = useRef(null)
 
@@ -274,9 +278,11 @@ export default function StudentProfile() {
     )
   }
 
-  const handleConfirmSignOut = () => {
+  const handleConfirmSignOut = async () => {
     setSignOutOpen(false)
-    navigate('/sign-in')
+    await logout()
+    showGlobalToast('Signed out successfully.', { tone: 'info' })
+    navigate('/sign-in', { replace: true })
   }
 
   const inputBaseClass =

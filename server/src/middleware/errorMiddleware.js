@@ -15,9 +15,16 @@ export function errorMiddleware(err, req, res, next) {
 
   res.status(statusCode).json({
     success: false,
+    ...(statusCode < 500 && err?.code ? { code: err.code } : {}),
     message:
       statusCode >= 500
         ? 'Internal Server Error'
         : err.message || 'Request failed',
+    ...(statusCode < 500 &&
+    err?.errors &&
+    typeof err.errors === 'object' &&
+    Object.keys(err.errors).length > 0
+      ? { errors: err.errors }
+      : {}),
   })
 }

@@ -1,97 +1,148 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { PasswordField } from '../../components/auth/PasswordField'
 import { AuthLayout } from '../../components/layout/AuthLayout'
+import { useAuth } from '../../routes/hooks/useAuth'
+import { useToast } from '../../routes/hooks/useToast'
+import { sendVerificationOtp } from '../../routes/services/authService'
 import {
-  INSTITUTIONAL_EMAIL_FORMAT,
-  isInstitutionalEmail,
+  GENERAL_INSTITUTIONAL_EMAIL_FORMAT,
+  isAnyInstitutionalEmail,
 } from '../../routes/services/authValidation'
 
 export default function SignIn() {
-  const [email, setEmail] = useState('')
+  const location = useLocation()
+  const navigate = useNavigate()
+  const { login } = useAuth()
+  const { showToast } = useToast()
+
+  const prefilledEmail = location.state?.verifiedEmail || ''
+  const [email, setEmail] = useState(prefilledEmail)
   const [password, setPassword] = useState('')
   const [rememberMe, setRememberMe] = useState(false)
   const [emailError, setEmailError] = useState('')
   const [passwordError, setPasswordError] = useState('')
-  const [showCredentialsError, setShowCredentialsError] = useState(false)
-  const [isPreviewingError, setIsPreviewingError] = useState(false)
-  const [validationNotice, setValidationNotice] = useState('')
+  const [authError, setAuthError] = useState('')
+  const [unverifiedEmail, setUnverifiedEmail] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isResendingOtp, setIsResendingOtp] = useState(false)
 
   useEffect(() => {
-    document.title = 'AccessHub — Student Sign In'
+    document.title = 'AccessHub — Sign In'
   }, [])
 
   function handleEmailChange(event) {
     const nextEmail = event.target.value
     setEmail(nextEmail)
-    if (emailError && isInstitutionalEmail(nextEmail)) {
+    if (emailError && isAnyInstitutionalEmail(nextEmail)) {
       setEmailError('')
     }
-    if (validationNotice) setValidationNotice('')
+    if (authError) setAuthError('')
+    if (unverifiedEmail) setUnverifiedEmail('')
   }
 
   function handlePasswordChange(event) {
     const nextPassword = event.target.value
     setPassword(nextPassword)
-    if (passwordError && nextPassword.length >= 6) {
+    if (passwordError && nextPassword.length > 0) {
       setPasswordError('')
     }
-    if (showCredentialsError && !isPreviewingError) {
-      setShowCredentialsError(false)
-    }
-    if (validationNotice) setValidationNotice('')
+    if (authError) setAuthError('')
   }
 
-  function handleTogglePreviewError() {
-    const nextPreview = !isPreviewingError
-    setIsPreviewingError(nextPreview)
-    setValidationNotice('')
-    if (nextPreview) {
-      setEmailError(`Email must follow your institutional format (${INSTITUTIONAL_EMAIL_FORMAT}).`)
-      setPasswordError('')
-      setShowCredentialsError(true)
-    } else {
-      setEmailError('')
-      setPasswordError('')
-      setShowCredentialsError(false)
+  async function handleResendVerification() {
+    if (!unverifiedEmail || isResendingOtp) return
+    setIsResendingOtp(true)
+    try {
+      const result = await sendVerificationOtp({ email: unverifiedEmail })
+      if (result.ok) {
+        showToast('Verification code sent to your institutional email.', {
+          tone: 'success',
+        })
+        navigate('/verify-otp', {
+          state: { email: unverifiedEmail },
+        })
+        return
+      }
+      setAuthError(result.message)
+      showToast(result.message, { tone: 'error' })
+    } finally {
+      setIsResendingOtp(false)
     }
   }
 
-  function handleSignIn(event) {
+  async function handleSignIn(event) {
     event.preventDefault()
-    setIsPreviewingError(false)
-    setValidationNotice('')
+    if (isSubmitting) return
 
-    const trimmedEmail = email.trim()
+    setAuthError('')
+    setUnverifiedEmail('')
+
+    const normalizedEmail = email.trim().toLowerCase()
     let nextEmailError = ''
     let nextPasswordError = ''
-    let nextCredentialsError = false
 
-    if (!trimmedEmail) {
+    if (!normalizedEmail) {
       nextEmailError = 'Please enter your institutional email address.'
-    } else if (!isInstitutionalEmail(trimmedEmail)) {
-      nextEmailError = `Email must follow your institutional format (${INSTITUTIONAL_EMAIL_FORMAT}).`
+    } else if (!isAnyInstitutionalEmail(normalizedEmail)) {
+      nextEmailError = `Email must be a valid @bitsathy.ac.in address (${GENERAL_INSTITUTIONAL_EMAIL_FORMAT}).`
     }
 
     if (!password) {
       nextPasswordError = 'Please enter your password.'
-      nextCredentialsError = true
-    } else if (password.length < 6) {
-      nextPasswordError = 'Password must be at least 6 characters.'
-      nextCredentialsError = true
     }
 
     setEmailError(nextEmailError)
     setPasswordError(nextPasswordError)
-    setShowCredentialsError(nextCredentialsError)
 
     if (nextEmailError || nextPasswordError) {
       return
     }
 
-    setValidationNotice(
-      `Form validated for ${trimmedEmail}. Authentication service is not connected yet.`,
-    )
+    setIsSubmitting(true)
+    try {
+      const result = await login({
+        email: normalizedEmail,
+        password,
+        rememberMe,
+      })
+
+      if (result.ok && result.user) {
+        showToast('Signed in successfully!', { tone: 'success' })
+
+        const requestedFrom = location.state?.from?.pathname
+        const isManager = result.user.role === 'manager'
+        const defaultTarget = isManager ? '/manager/overview' : '/discover'
+
+        if (
+          requestedFrom &&
+          ((isManager && requestedFrom.startsWith('/manager')) ||
+            (!isManager && !requestedFrom.startsWith('/manager')))
+        ) {
+          navigate(requestedFrom, { replace: true })
+        } else {
+          navigate(defaultTarget, { replace: true })
+        }
+        return
+      }
+
+      if (result.code === 'EMAIL_NOT_VERIFIED') {
+        setUnverifiedEmail(normalizedEmail)
+        setAuthError(result.message)
+        showToast(result.message, { tone: 'warning' })
+        return
+      }
+
+      if (result.status === 400 && result.errors) {
+        if (result.errors.email) setEmailError(result.errors.email)
+        if (result.errors.password) setPasswordError(result.errors.password)
+      }
+
+      setAuthError(result.message)
+      showToast(result.message, { tone: 'error' })
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const headerAction = (
@@ -122,8 +173,36 @@ export default function SignIn() {
         </header>
 
         <form noValidate onSubmit={handleSignIn} className="flex flex-col gap-gutter-md">
-          {/* Incorrect Credentials Banner */}
-          {showCredentialsError ? (
+          {unverifiedEmail ? (
+            <div
+              role="alert"
+              className="p-gutter-sm rounded-md bg-warning-container text-on-warning-container border border-warning/40 flex flex-col gap-gutter-sm"
+            >
+              <div className="flex items-start gap-gutter-sm">
+                <span className="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">
+                  mark_email_unread
+                </span>
+                <span className="font-body text-body-sm">{authError}</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-gutter-sm">
+                <button
+                  type="button"
+                  onClick={handleResendVerification}
+                  disabled={isResendingOtp}
+                  className="px-gutter-sm py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm disabled:opacity-60"
+                >
+                  {isResendingOtp ? 'Sending Code...' : 'Resend Verification Code'}
+                </button>
+                <Link
+                  to="/verify-otp"
+                  state={{ email: unverifiedEmail }}
+                  className="font-label text-label-sm underline"
+                >
+                  Enter verification code →
+                </Link>
+              </div>
+            </div>
+          ) : authError ? (
             <div
               id="signin-credentials-error"
               role="alert"
@@ -132,25 +211,7 @@ export default function SignIn() {
               <span className="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">
                 error
               </span>
-              <span className="font-body text-body-sm">
-                Incorrect institutional email or password. Please try again or reset your password.
-              </span>
-            </div>
-          ) : null}
-
-          {/* Honest client-side validation status notice (no mock authentication) */}
-          {validationNotice ? (
-            <div
-              role="status"
-              className="p-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface flex items-start gap-gutter-sm"
-            >
-              <span
-                className="material-symbols-outlined text-title-md text-light-primary dark:text-dark-primary shrink-0"
-                aria-hidden="true"
-              >
-                info
-              </span>
-              <span className="font-body text-body-sm">{validationNotice}</span>
+              <span className="font-body text-body-sm">{authError}</span>
             </div>
           ) : null}
 
@@ -226,9 +287,13 @@ export default function SignIn() {
             data-component-type="button"
             data-component-variant="primary"
             type="submit"
-            className="w-full mt-gutter-xs inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change"
+            disabled={isSubmitting}
+            aria-busy={isSubmitting}
+            className="w-full mt-gutter-xs inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change"
           >
-            <span className="font-label text-label-lg">Sign In</span>
+            <span className="font-label text-label-lg">
+              {isSubmitting ? 'Signing In...' : 'Sign In'}
+            </span>
           </button>
         </form>
 
@@ -244,14 +309,12 @@ export default function SignIn() {
               Create student account
             </Link>
           </div>
-          <button
-            type="button"
-            onClick={handleTogglePreviewError}
-            id="preview-signin-err-btn"
-            className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
+          <Link
+            to="/verify-otp"
+            className="font-label text-label-sm text-light-primary dark:text-dark-primary hover:underline"
           >
-            {isPreviewingError ? 'Clear error' : 'Preview error'}
-          </button>
+            Verify email
+          </Link>
         </footer>
       </section>
     </AuthLayout>
