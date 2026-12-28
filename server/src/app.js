@@ -6,6 +6,7 @@ import { errorMiddleware } from './middleware/errorMiddleware.js'
 import { notFoundMiddleware } from './middleware/notFoundMiddleware.js'
 import { getAllowedOrigins } from './middleware/csrfMiddleware.js'
 import authRoutes from './routes/authRoutes.js'
+import borrowRequestRoutes from './routes/borrowRequestRoutes.js'
 import resourceRoutes from './routes/resourceRoutes.js'
 
 const app = express()
@@ -61,6 +62,7 @@ app.get('/api/health', (req, res) => {
 
 app.use('/api/auth', authRoutes)
 app.use('/api/resources', resourceRoutes)
+app.use('/api/borrow-requests', borrowRequestRoutes)
 
 app.use(notFoundMiddleware)
 app.use(errorMiddleware)

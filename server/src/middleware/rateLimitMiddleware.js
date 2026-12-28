@@ -76,3 +76,15 @@ export const resourceCreateRateLimiter = rateLimit({
     'Too many resource submissions. Please wait before uploading another resource.',
   ),
 })
+
+export const borrowCreateRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) =>
+    req.user?._id ? `${buildIpKey(req)}:${String(req.user._id)}` : buildIpKey(req),
+  handler: createJsonRateLimitHandler(
+    'Too many borrow requests. Please wait before submitting another request.',
+  ),
+})
