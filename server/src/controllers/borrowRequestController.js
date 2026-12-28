@@ -2,11 +2,13 @@ import {
   approveBorrowRequest,
   cancelBorrowRequest,
   confirmBorrowHandover,
+  confirmBorrowReturn,
   createBorrowRequest,
   getBorrowRequestDetail,
   listIncomingBorrowRequests,
   listMyBorrowRequests,
   rejectBorrowRequest,
+  requestBorrowReturn,
 } from '../services/borrowRequestService.js'
 
 export async function createBorrowRequestHandler(req, res, next) {
@@ -144,6 +146,42 @@ export async function confirmBorrowHandoverHandler(req, res, next) {
     return res.status(200).json({
       success: true,
       message,
+      borrowRequest,
+    })
+  } catch (error) {
+    return next(error)
+  }
+}
+
+export async function requestBorrowReturnHandler(req, res, next) {
+  try {
+    const borrowRequest = await requestBorrowReturn({
+      user: req.user,
+      borrowRequestId: req.params.id,
+      body: req.body,
+    })
+
+    return res.status(200).json({
+      success: true,
+      message: 'Return request submitted. Awaiting owner confirmation.',
+      borrowRequest,
+    })
+  } catch (error) {
+    return next(error)
+  }
+}
+
+export async function confirmBorrowReturnHandler(req, res, next) {
+  try {
+    const borrowRequest = await confirmBorrowReturn({
+      user: req.user,
+      borrowRequestId: req.params.id,
+      body: req.body,
+    })
+
+    return res.status(200).json({
+      success: true,
+      message: 'Physical return confirmed and borrowing completed.',
       borrowRequest,
     })
   } catch (error) {

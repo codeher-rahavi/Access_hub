@@ -14,6 +14,7 @@ import {
   approveBorrowRequest,
   cancelBorrowRequest,
   confirmBorrowHandover,
+  confirmBorrowReturn,
 } from '../src/services/borrowRequestService.js'
 import { hashPassword } from '../src/utils/passwordUtils.js'
 import { signAccessToken } from '../src/utils/tokenUtils.js'
@@ -1724,5 +1725,685 @@ describe('AccessHub A6.3.3 Core Borrowing REST API', () => {
       assert.equal(raceBookAfter.availabilityStatus, 'available')
       assert.equal(raceDocAfter.borrowedAt, null)
     }
+  })
+
+  test('Return Initiation: borrower from active, note handling, resource stays borrowed, auth/RBAC/restricted, duplicates, and invalid states', async () => {
+    const book = await createResourceFixture({
+      title: `Return Init Book ${RUN_ID}`,
+    })
+    const borrowedAt = new Date('2026-12-20T10:00:00.000Z')
+    const dueDate = new Date('2027-01-03T10:00:00.000Z')
+    const activeDoc = await BorrowRequest.create({
+      resourceId: book._id,
+      borrowerId: borrowerOne._id,
+      ownerId: ownerUser._id,
+      requestedDurationDays: 14,
+      approvedDurationDays: 14,
+      status: 'active',
+      handover: {
+        ownerConfirmedAt: borrowedAt,
+        borrowerConfirmedAt: borrowedAt,
+      },
+      borrowedAt,
+      dueDate,
+    })
+    createdBorrowIds.push(activeDoc._id)
+    await Resource.updateOne(
+      { _id: book._id },
+      { $set: { availabilityStatus: 'borrowed' } },
+    )
+
+    // Auth / RBAC / Validation / Participant guards
+    const unauth = await apiJson(
+      `/api/borrow-requests/${activeDoc._id}/return-request`,
+      { method: 'PATCH', body: {} },
+    )
+    assert.equal(unauth.status, 401)
+
+    const mgr = await apiJson(
+      `/api/borrow-requests/${activeDoc._id}/return-request`,
+      { method: 'PATCH', token: managerToken, body: {} },
+    )
+    assert.equal(mgr.status, 403)
+    assert.equal(mgr.json.code, 'FORBIDDEN_ROLE')
+
+    const ownerAttempt = await apiJson(
+      `/api/borrow-requests/${activeDoc._id}/return-request`,
+      { method: 'PATCH', token: ownerToken, body: { note: 'Owner cannot init' } },
+    )
+    assert.equal(ownerAttempt.status, 403)
+    assert.equal(ownerAttempt.json.code, 'NOT_BORROW_BORROWER')
+
+    const unrelatedAttempt = await apiJson(
+      `/api/borrow-requests/${activeDoc._id}/return-request`,
+      { method: 'PATCH', token: mathToken, body: {} },
+    )
+    assert.equal(unrelatedAttempt.status, 403)
+    assert.equal(unrelatedAttempt.json.code, 'BORROW_ACCESS_DENIED')
+
+    const badId = await apiJson('/api/borrow-requests/bad-id/return-request', {
+      method: 'PATCH',
+      token: borrowerOneToken,
+      body: {},
+    })
+    assert.equal(badId.status, 400)
+
+    const badPayload = await apiJson(
+      `/api/borrow-requests/${activeDoc._id}/return-request`,
+      { method: 'PATCH', token: borrowerOneToken, body: { status: 'returned' } },
+    )
+    assert.equal(badPayload.status, 400)
+
+    // Borrower initiates return with note -> return_requested, Resource stays borrowed
+    const initRes = await apiJson(
+      `/api/borrow-requests/${activeDoc._id}/return-request`,
+      {
+        method: 'PATCH',
+        token: borrowerOneToken,
+        body: { note: 'Left textbook with lab attendant.' },
+      },
+    )
+    assert.equal(initRes.status, 200)
+    assert.equal(initRes.json.borrowRequest.status, 'return_requested')
+    assert.ok(initRes.json.borrowRequest.returnInfo.initiatedAt)
+    assert.equal(
+      initRes.json.borrowRequest.returnInfo.initiatedBy,
+      String(borrowerOne._id),
+    )
+    assert.equal(
+      initRes.json.borrowRequest.returnInfo.borrowerNote,
+      'Left textbook with lab attendant.',
+    )
+    assert.equal(initRes.json.borrowRequest.actualReturnedAt, null)
+    assert.equal(initRes.json.borrowRequest.returnInfo.confirmedAt, null)
+    assert.equal(initRes.json.borrowRequest.returnInfo.confirmedBy, null)
+    assert.equal(initRes.json.borrowRequest.returnInfo.condition, null)
+    assert.equal(initRes.json.borrowRequest.returnInfo.punctuality, null)
+    assert.equal(
+      initRes.json.borrowRequest.borrowedAt,
+      borrowedAt.toISOString(),
+    )
+    assert.equal(initRes.json.borrowRequest.dueDate, dueDate.toISOString())
+    assert.equal(
+      initRes.json.borrowRequest.statusHistory.some(
+        (entry) => entry.status === 'return_requested',
+      ),
+      true,
+    )
+    assert.equal((await Resource.findById(book._id)).availabilityStatus, 'borrowed')
+
+    // Duplicate return initiation returns 409 INVALID_STATUS_TRANSITION
+    const dupInit = await apiJson(
+      `/api/borrow-requests/${activeDoc._id}/return-request`,
+      { method: 'PATCH', token: borrowerOneToken, body: {} },
+    )
+    assert.equal(dupInit.status, 409)
+    assert.equal(dupInit.json.code, 'INVALID_STATUS_TRANSITION')
+
+    // Restricted borrower can initiate return on existing active borrowing (empty note preserves '')
+    const restrBook = await createResourceFixture({
+      title: `Return Init Restricted Book ${RUN_ID}`,
+    })
+    const restrActive = await BorrowRequest.create({
+      resourceId: restrBook._id,
+      borrowerId: restrictedStudent._id,
+      ownerId: ownerUser._id,
+      requestedDurationDays: 7,
+      approvedDurationDays: 7,
+      status: 'active',
+      borrowedAt,
+      dueDate,
+    })
+    createdBorrowIds.push(restrActive._id)
+
+    const restrInit = await apiJson(
+      `/api/borrow-requests/${restrActive._id}/return-request`,
+      { method: 'PATCH', token: restrictedToken, body: { note: '   ' } },
+    )
+    assert.equal(restrInit.status, 200)
+    assert.equal(restrInit.json.borrowRequest.status, 'return_requested')
+    assert.equal(restrInit.json.borrowRequest.returnInfo.borrowerNote, '')
+
+    // Pending, approved, rejected, cancelled, and returned cannot initiate return -> 409
+    const badStatusBook = await createResourceFixture({
+      title: `Return Init Bad Statuses ${RUN_ID}`,
+    })
+    const badApprovedBook = await createResourceFixture({
+      title: `Return Init Bad Approved ${RUN_ID}`,
+    })
+    for (const badStatus of ['pending', 'approved', 'rejected', 'cancelled', 'returned']) {
+      const targetRes = badStatus === 'approved' ? badApprovedBook : badStatusBook
+      const doc = await BorrowRequest.create({
+        resourceId: targetRes._id,
+        borrowerId: borrowerOne._id,
+        ownerId: ownerUser._id,
+        requestedDurationDays: 7,
+        ...(badStatus !== 'pending' ? { approvedDurationDays: 7 } : {}),
+        status: badStatus,
+      })
+      createdBorrowIds.push(doc._id)
+      const attempt = await apiJson(`/api/borrow-requests/${doc._id}/return-request`, {
+        method: 'PATCH',
+        token: borrowerOneToken,
+        body: {},
+      })
+      assert.equal(attempt.status, 409)
+      assert.equal(attempt.json.code, 'INVALID_STATUS_TRANSITION')
+    }
+  })
+
+  test('Return Confirmation & Overdue: owner auth/restricted, metadata/history, deterministic overdue boundary, punctuality independence, and security', async () => {
+    const handoverAt = new Date('2026-12-01T10:00:00.000Z')
+    const futureDue = new Date('2099-01-15T10:00:00.000Z')
+    const pastDue = new Date('2020-01-15T10:00:00.000Z')
+    const exactBoundaryDue = new Date('2026-12-15T12:00:00.000Z')
+
+    // 1. Confirmation BEFORE dueDate -> wasOverdue = false; security & permission checks
+    const bookBefore = await createResourceFixture({
+      title: `Return Confirm Before Due ${RUN_ID}`,
+    })
+    const reqBefore = await BorrowRequest.create({
+      resourceId: bookBefore._id,
+      borrowerId: borrowerOne._id,
+      ownerId: ownerUser._id,
+      requestedDurationDays: 14,
+      approvedDurationDays: 14,
+      status: 'return_requested',
+      handover: {
+        ownerConfirmedAt: handoverAt,
+        borrowerConfirmedAt: handoverAt,
+        pickupLocationNote: 'Main Gate',
+      },
+      borrowedAt: handoverAt,
+      dueDate: futureDue,
+      returnInfo: {
+        initiatedAt: new Date('2026-12-10T10:00:00.000Z'),
+        initiatedBy: borrowerOne._id,
+        borrowerNote: 'Returning early',
+      },
+    })
+    createdBorrowIds.push(reqBefore._id)
+    await Resource.updateOne(
+      { _id: bookBefore._id },
+      { $set: { availabilityStatus: 'borrowed' } },
+    )
+
+    // Unauth, manager, borrower, unrelated, bad ID, invalid payloads & forbidden fields
+    const unauth = await apiJson(
+      `/api/borrow-requests/${reqBefore._id}/confirm-return`,
+      {
+        method: 'PATCH',
+        body: { condition: 'Good', punctuality: 'On-time' },
+      },
+    )
+    assert.equal(unauth.status, 401)
+
+    const mgr = await apiJson(
+      `/api/borrow-requests/${reqBefore._id}/confirm-return`,
+      {
+        method: 'PATCH',
+        token: managerToken,
+        body: { condition: 'Good', punctuality: 'On-time' },
+      },
+    )
+    assert.equal(mgr.status, 403)
+    assert.equal(mgr.json.code, 'FORBIDDEN_ROLE')
+
+    const borrowerConfirm = await apiJson(
+      `/api/borrow-requests/${reqBefore._id}/confirm-return`,
+      {
+        method: 'PATCH',
+        token: borrowerOneToken,
+        body: { condition: 'Good', punctuality: 'On-time' },
+      },
+    )
+    assert.equal(borrowerConfirm.status, 403)
+    assert.equal(borrowerConfirm.json.code, 'NOT_RESOURCE_OWNER')
+
+    const unrelatedConfirm = await apiJson(
+      `/api/borrow-requests/${reqBefore._id}/confirm-return`,
+      {
+        method: 'PATCH',
+        token: mathToken,
+        body: { condition: 'Good', punctuality: 'On-time' },
+      },
+    )
+    assert.equal(unrelatedConfirm.status, 403)
+    assert.equal(unrelatedConfirm.json.code, 'BORROW_ACCESS_DENIED')
+
+    const badId = await apiJson('/api/borrow-requests/bad-id/confirm-return', {
+      method: 'PATCH',
+      token: ownerToken,
+      body: { condition: 'Good', punctuality: 'On-time' },
+    })
+    assert.equal(badId.status, 400)
+
+    for (const invalidBody of [
+      {},
+      { condition: 'Mint', punctuality: 'On-time' },
+      { condition: 'Good', punctuality: 'Way too late' },
+      { condition: 'Good', punctuality: 'On-time', actualReturnedAt: new Date().toISOString() },
+      { condition: 'Good', punctuality: 'On-time', wasOverdue: false },
+      { condition: 'Good', punctuality: 'On-time', confirmedAt: new Date().toISOString() },
+      { condition: 'Good', punctuality: 'On-time', confirmedBy: String(ownerUser._id) },
+      { condition: 'Good', punctuality: 'On-time', status: 'returned' },
+      { condition: 'Good', punctuality: 'On-time', availabilityStatus: 'available' },
+    ]) {
+      const rejectedPayload = await apiJson(
+        `/api/borrow-requests/${reqBefore._id}/confirm-return`,
+        { method: 'PATCH', token: ownerToken, body: invalidBody },
+      )
+      assert.equal(rejectedPayload.status, 400)
+    }
+
+    // Valid confirmation before dueDate -> wasOverdue = false, preserves handover & initiated metadata
+    const confirmBefore = await apiJson(
+      `/api/borrow-requests/${reqBefore._id}/confirm-return`,
+      {
+        method: 'PATCH',
+        token: ownerToken,
+        body: {
+          condition: 'Excellent',
+          punctuality: 'On-time',
+          ownerNote: 'Verified clean pages and cover.',
+        },
+      },
+    )
+    assert.equal(confirmBefore.status, 200)
+    assert.equal(confirmBefore.json.borrowRequest.status, 'returned')
+    assert.equal(confirmBefore.json.borrowRequest.wasOverdue, false)
+    assert.equal(confirmBefore.json.borrowRequest.isOverdue, false)
+    assert.equal(
+      confirmBefore.json.borrowRequest.returnInfo.condition,
+      'Excellent',
+    )
+    assert.equal(
+      confirmBefore.json.borrowRequest.returnInfo.punctuality,
+      'On-time',
+    )
+    assert.equal(
+      confirmBefore.json.borrowRequest.returnInfo.ownerNote,
+      'Verified clean pages and cover.',
+    )
+    assert.ok(confirmBefore.json.borrowRequest.actualReturnedAt)
+    assert.equal(
+      confirmBefore.json.borrowRequest.returnInfo.confirmedAt,
+      confirmBefore.json.borrowRequest.actualReturnedAt,
+    )
+    assert.equal(
+      confirmBefore.json.borrowRequest.returnInfo.confirmedBy,
+      String(ownerUser._id),
+    )
+    assert.equal(
+      confirmBefore.json.borrowRequest.borrowedAt,
+      handoverAt.toISOString(),
+    )
+    assert.equal(confirmBefore.json.borrowRequest.dueDate, futureDue.toISOString())
+    assert.equal(confirmBefore.json.borrowRequest.approvedDurationDays, 14)
+    assert.equal(
+      confirmBefore.json.borrowRequest.handover.pickupLocationNote,
+      'Main Gate',
+    )
+    assert.equal(
+      confirmBefore.json.borrowRequest.returnInfo.borrowerNote,
+      'Returning early',
+    )
+    assert.equal(
+      confirmBefore.json.borrowRequest.statusHistory.filter(
+        (entry) => entry.status === 'returned',
+      ).length,
+      1,
+    )
+
+    // Duplicate owner confirmation returns 409 INVALID_STATUS_TRANSITION
+    const repeatConfirm = await apiJson(
+      `/api/borrow-requests/${reqBefore._id}/confirm-return`,
+      {
+        method: 'PATCH',
+        token: ownerToken,
+        body: { condition: 'Good', punctuality: 'On-time' },
+      },
+    )
+    assert.equal(repeatConfirm.status, 409)
+    assert.equal(repeatConfirm.json.code, 'INVALID_STATUS_TRANSITION')
+
+    // 2. Active request WITHOUT return initiation cannot be confirmed -> 409
+    const bookNotInit = await createResourceFixture({
+      title: `Return Confirm Not Initiated ${RUN_ID}`,
+    })
+    const activeOnly = await BorrowRequest.create({
+      resourceId: bookNotInit._id,
+      borrowerId: borrowerOne._id,
+      ownerId: ownerUser._id,
+      requestedDurationDays: 7,
+      approvedDurationDays: 7,
+      status: 'active',
+      borrowedAt: handoverAt,
+      dueDate: futureDue,
+    })
+    createdBorrowIds.push(activeOnly._id)
+    const activeConfirmAttempt = await apiJson(
+      `/api/borrow-requests/${activeOnly._id}/confirm-return`,
+      {
+        method: 'PATCH',
+        token: ownerToken,
+        body: { condition: 'Good', punctuality: 'On-time' },
+      },
+    )
+    assert.equal(activeConfirmAttempt.status, 409)
+    assert.equal(activeConfirmAttempt.json.code, 'INVALID_STATUS_TRANSITION')
+
+    // 3. Confirmation AFTER dueDate + Restricted owner + punctuality independent ('Late with approved extension')
+    const bookAfter = await createResourceFixture({
+      title: `Return Confirm Overdue Restricted Owner ${RUN_ID}`,
+    })
+    const reqAfter = await BorrowRequest.create({
+      resourceId: bookAfter._id,
+      borrowerId: borrowerOne._id,
+      ownerId: ownerUser._id,
+      requestedDurationDays: 7,
+      approvedDurationDays: 7,
+      status: 'return_requested',
+      borrowedAt: new Date('2020-01-01T10:00:00.000Z'),
+      dueDate: pastDue,
+      returnInfo: {
+        initiatedAt: new Date('2020-01-16T10:00:00.000Z'),
+        initiatedBy: borrowerOne._id,
+      },
+    })
+    createdBorrowIds.push(reqAfter._id)
+    await Resource.updateOne(
+      { _id: bookAfter._id },
+      { $set: { availabilityStatus: 'borrowed' } },
+    )
+
+    await User.updateOne({ _id: ownerUser._id }, { $set: { standing: 'Restricted' } })
+    const confirmOverdue = await apiJson(
+      `/api/borrow-requests/${reqAfter._id}/confirm-return`,
+      {
+        method: 'PATCH',
+        token: ownerToken,
+        body: {
+          condition: 'Good',
+          punctuality: 'Late with approved extension',
+        },
+      },
+    )
+    await User.updateOne({ _id: ownerUser._id }, { $set: { standing: 'Active' } })
+
+    assert.equal(confirmOverdue.status, 200)
+    assert.equal(confirmOverdue.json.borrowRequest.status, 'returned')
+    assert.equal(confirmOverdue.json.borrowRequest.wasOverdue, true)
+    assert.equal(
+      confirmOverdue.json.borrowRequest.returnInfo.punctuality,
+      'Late with approved extension',
+    )
+    // Verify frozen wasOverdue does not drift even when queried later
+    const fetchedOverdue = await apiJson(`/api/borrow-requests/${reqAfter._id}`, {
+      token: ownerToken,
+    })
+    assert.equal(fetchedOverdue.json.borrowRequest.wasOverdue, true)
+    assert.equal(fetchedOverdue.json.borrowRequest.isOverdue, false)
+
+    // 4. Exact boundary dueDate === confirmedAt produces wasOverdue = false
+    const bookBoundary = await createResourceFixture({
+      title: `Return Confirm Exact Boundary ${RUN_ID}`,
+    })
+    const reqBoundary = await BorrowRequest.create({
+      resourceId: bookBoundary._id,
+      borrowerId: borrowerTwo._id,
+      ownerId: ownerUser._id,
+      requestedDurationDays: 14,
+      approvedDurationDays: 14,
+      status: 'return_requested',
+      borrowedAt: handoverAt,
+      dueDate: exactBoundaryDue,
+      returnInfo: {
+        initiatedAt: new Date('2026-12-15T11:00:00.000Z'),
+        initiatedBy: borrowerTwo._id,
+      },
+    })
+    createdBorrowIds.push(reqBoundary._id)
+    await Resource.updateOne(
+      { _id: bookBoundary._id },
+      { $set: { availabilityStatus: 'borrowed' } },
+    )
+
+    const boundaryRes = await confirmBorrowReturn({
+      user: ownerUser,
+      borrowRequestId: String(reqBoundary._id),
+      body: { condition: 'Good', punctuality: 'On-time' },
+      nowOverride: exactBoundaryDue,
+    })
+    assert.equal(boundaryRes.status, 'returned')
+    assert.equal(boundaryRes.wasOverdue, false)
+    assert.equal(boundaryRes.actualReturnedAt.toISOString(), exactBoundaryDue.toISOString())
+  })
+
+  test('Return Resource Restoration, Missing Resource, Transaction Rollback, and Concurrent Confirmations', async () => {
+    const baseTime = new Date('2026-12-01T10:00:00.000Z')
+    const dueFuture = new Date('2099-01-01T10:00:00.000Z')
+
+    async function setupReturnRequested({
+      resourceOverrides = {},
+      availabilityStatus = 'borrowed',
+      borrower = borrowerOne,
+    }) {
+      const resDoc = await createResourceFixture({
+        title: `Return Restore ${Date.now()} ${RUN_ID}`,
+        description: 'Unchanged resource description for return restoration check.',
+        ...resourceOverrides,
+      })
+      await Resource.updateOne(
+        { _id: resDoc._id },
+        { $set: { availabilityStatus } },
+      )
+      const borrowDoc = await BorrowRequest.create({
+        resourceId: resDoc._id,
+        borrowerId: borrower._id,
+        ownerId: ownerUser._id,
+        requestedDurationDays: 7,
+        approvedDurationDays: 7,
+        status: 'return_requested',
+        borrowedAt: baseTime,
+        dueDate: dueFuture,
+        returnInfo: {
+          initiatedAt: new Date('2026-12-02T10:00:00.000Z'),
+          initiatedBy: borrower._id,
+        },
+      })
+      createdBorrowIds.push(borrowDoc._id)
+      return { resDoc, borrowDoc }
+    }
+
+    // 31. Excellent + published + borrowed -> available + preserves unrelated Resource fields
+    const caseExcellent = await setupReturnRequested({ availabilityStatus: 'borrowed' })
+    const resEx = await apiJson(
+      `/api/borrow-requests/${caseExcellent.borrowDoc._id}/confirm-return`,
+      {
+        method: 'PATCH',
+        token: ownerToken,
+        body: { condition: 'Excellent', punctuality: 'On-time' },
+      },
+    )
+    assert.equal(resEx.status, 200)
+    const afterEx = await Resource.findById(caseExcellent.resDoc._id)
+    assert.equal(afterEx.availabilityStatus, 'available')
+    assert.equal(
+      afterEx.description,
+      'Unchanged resource description for return restoration check.',
+    )
+
+    // 32. Good + published + due_soon -> available
+    const caseDueSoon = await setupReturnRequested({ availabilityStatus: 'due_soon' })
+    const resDue = await apiJson(
+      `/api/borrow-requests/${caseDueSoon.borrowDoc._id}/confirm-return`,
+      {
+        method: 'PATCH',
+        token: ownerToken,
+        body: { condition: 'Good', punctuality: 'On-time' },
+      },
+    )
+    assert.equal(resDue.status, 200)
+    assert.equal(
+      (await Resource.findById(caseDueSoon.resDoc._id)).availabilityStatus,
+      'available',
+    )
+
+    // 33. Excellent + unpublished (pending_review) -> unavailable
+    const caseUnpub = await setupReturnRequested({
+      resourceOverrides: { moderationStatus: 'pending_review' },
+      availabilityStatus: 'borrowed',
+    })
+    await apiJson(`/api/borrow-requests/${caseUnpub.borrowDoc._id}/confirm-return`, {
+      method: 'PATCH',
+      token: ownerToken,
+      body: { condition: 'Excellent', punctuality: 'On-time' },
+    })
+    assert.equal(
+      (await Resource.findById(caseUnpub.resDoc._id)).availabilityStatus,
+      'unavailable',
+    )
+
+    // 34. Good + removed -> unavailable
+    const caseRemoved = await setupReturnRequested({
+      resourceOverrides: { moderationStatus: 'removed' },
+      availabilityStatus: 'borrowed',
+    })
+    await apiJson(
+      `/api/borrow-requests/${caseRemoved.borrowDoc._id}/confirm-return`,
+      {
+        method: 'PATCH',
+        token: ownerToken,
+        body: { condition: 'Good', punctuality: 'On-time' },
+      },
+    )
+    assert.equal(
+      (await Resource.findById(caseRemoved.resDoc._id)).availabilityStatus,
+      'unavailable',
+    )
+
+    // 35. Damaged -> unavailable
+    const caseDamaged = await setupReturnRequested({ availabilityStatus: 'borrowed' })
+    await apiJson(
+      `/api/borrow-requests/${caseDamaged.borrowDoc._id}/confirm-return`,
+      {
+        method: 'PATCH',
+        token: ownerToken,
+        body: {
+          condition: 'Damaged',
+          punctuality: 'On-time',
+          ownerNote: 'Binding torn.',
+        },
+      },
+    )
+    assert.equal(
+      (await Resource.findById(caseDamaged.resDoc._id)).availabilityStatus,
+      'unavailable',
+    )
+
+    // 36. Lost -> unavailable
+    const caseLost = await setupReturnRequested({ availabilityStatus: 'borrowed' })
+    await apiJson(`/api/borrow-requests/${caseLost.borrowDoc._id}/confirm-return`, {
+      method: 'PATCH',
+      token: ownerToken,
+      body: { condition: 'Lost', punctuality: 'Late without approved extension' },
+    })
+    assert.equal(
+      (await Resource.findById(caseLost.resDoc._id)).availabilityStatus,
+      'unavailable',
+    )
+
+    // 37. Already unavailable Resource remains unavailable for Excellent/Good
+    const caseAlreadyUnavail = await setupReturnRequested({
+      availabilityStatus: 'unavailable',
+    })
+    await apiJson(
+      `/api/borrow-requests/${caseAlreadyUnavail.borrowDoc._id}/confirm-return`,
+      {
+        method: 'PATCH',
+        token: ownerToken,
+        body: { condition: 'Good', punctuality: 'On-time' },
+      },
+    )
+    assert.equal(
+      (await Resource.findById(caseAlreadyUnavail.resDoc._id)).availabilityStatus,
+      'unavailable',
+    )
+
+    // 38. Another open hold prevents restoration
+    const caseHeld = await setupReturnRequested({ availabilityStatus: 'borrowed' })
+    const heldConfirm = await confirmBorrowReturn({
+      user: ownerUser,
+      borrowRequestId: String(caseHeld.borrowDoc._id),
+      body: { condition: 'Good', punctuality: 'On-time' },
+      checkOpenHold: async () => true,
+    })
+    assert.equal(heldConfirm.status, 'returned')
+    assert.equal(
+      (await Resource.findById(caseHeld.resDoc._id)).availabilityStatus,
+      'borrowed',
+    )
+
+    // 40. Missing Resource is handled cleanly without partial return state
+    const caseMissingRes = await setupReturnRequested({ availabilityStatus: 'borrowed' })
+    await Resource.deleteOne({ _id: caseMissingRes.resDoc._id })
+    const missingResConfirm = await apiJson(
+      `/api/borrow-requests/${caseMissingRes.borrowDoc._id}/confirm-return`,
+      {
+        method: 'PATCH',
+        token: ownerToken,
+        body: { condition: 'Good', punctuality: 'On-time' },
+      },
+    )
+    assert.equal(missingResConfirm.status, 200)
+    assert.equal(missingResConfirm.json.borrowRequest.status, 'returned')
+    assert.equal(await Resource.findById(caseMissingRes.resDoc._id), null)
+
+    // 51 & 52. Transaction rollback rolls back BOTH BorrowRequest and Resource changes
+    const caseRollback = await setupReturnRequested({ availabilityStatus: 'borrowed' })
+    await assert.rejects(
+      async () =>
+        confirmBorrowReturn({
+          user: ownerUser,
+          borrowRequestId: String(caseRollback.borrowDoc._id),
+          body: { condition: 'Good', punctuality: 'On-time' },
+          afterReturnHook: async () => {
+            throw new Error('Simulated crash during return transaction')
+          },
+        }),
+      /Simulated crash/,
+    )
+    const rolledReq = await BorrowRequest.findById(caseRollback.borrowDoc._id)
+    const rolledBook = await Resource.findById(caseRollback.resDoc._id)
+    assert.equal(rolledReq.status, 'return_requested')
+    assert.equal(rolledReq.actualReturnedAt, null)
+    assert.equal(rolledReq.returnInfo.confirmedAt, null)
+    assert.equal(rolledBook.availabilityStatus, 'borrowed')
+
+    // 53, 54, 55. Concurrent duplicate owner confirmations -> [200, 409] & 1 'returned' history entry
+    const [concA, concB] = await Promise.all([
+      apiJson(`/api/borrow-requests/${caseRollback.borrowDoc._id}/confirm-return`, {
+        method: 'PATCH',
+        token: ownerToken,
+        body: { condition: 'Good', punctuality: 'On-time' },
+      }),
+      apiJson(`/api/borrow-requests/${caseRollback.borrowDoc._id}/confirm-return`, {
+        method: 'PATCH',
+        token: ownerToken,
+        body: { condition: 'Excellent', punctuality: 'On-time' },
+      }),
+    ])
+    assert.deepEqual([concA.status, concB.status].sort((a, b) => a - b), [200, 409])
+    const finalReq = await BorrowRequest.findById(caseRollback.borrowDoc._id)
+    assert.equal(finalReq.status, 'returned')
+    assert.equal(
+      finalReq.statusHistory.filter((entry) => entry.status === 'returned').length,
+      1,
+    )
+    assert.equal(
+      (await Resource.findById(caseRollback.resDoc._id)).availabilityStatus,
+      'available',
+    )
   })
 })

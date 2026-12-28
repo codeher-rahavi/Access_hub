@@ -12,11 +12,13 @@ import {
   validateApprovePayload,
   validateBorrowRequestId,
   validateCancelPayload,
+  validateConfirmReturnPayload,
   validateCreateBorrowRequestBody,
   validateHandoverConfirmPayload,
   validateIncomingRequestsQuery,
   validateMyBorrowsQuery,
   validateRejectPayload,
+  validateReturnRequestPayload,
 } from '../validators/borrowRequestValidator.js'
 import { HttpValidationError } from '../validators/resourceValidator.js'
 import { canUserAccessPublishedResource } from './resourceService.js'
@@ -1493,6 +1495,195 @@ export async function confirmBorrowHandover({
   })
 
   const populated = await BorrowRequest.findById(handoverResult._id)
+    .populate('resourceId', POPULATE_RESOURCE_FIELDS)
+    .populate('borrowerId', POPULATE_USER_FIELDS)
+    .populate('ownerId', POPULATE_USER_FIELDS)
+
+  return formatBorrowRequest(populated, { viewer: user })
+}
+
+export async function requestBorrowReturn({ user, borrowRequestId, body }) {
+  assertStudentBorrowerEligibility(user, { action: 'complete_existing' })
+  const validId = validateBorrowRequestId(borrowRequestId)
+  const payload = validateReturnRequestPayload(body)
+
+  const existing = await BorrowRequest.findById(validId)
+  assertBorrowParticipant(existing, user, { requiredRole: 'borrower' })
+
+  if (existing.status !== 'active' || existing.returnInfo?.initiatedAt) {
+    throw new HttpValidationError(
+      existing.status === 'return_requested'
+        ? 'A return request has already been submitted for this borrowing.'
+        : 'Only active borrowings can initiate a return request.',
+      { statusCode: 409, code: 'INVALID_STATUS_TRANSITION' },
+    )
+  }
+
+  const now = new Date()
+  const returnSet = {
+    status: 'return_requested',
+    'returnInfo.initiatedAt': now,
+    'returnInfo.initiatedBy': user._id,
+  }
+  if (payload.note) {
+    returnSet['returnInfo.borrowerNote'] = payload.note
+  }
+
+  let updated
+  try {
+    updated = await BorrowRequest.findOneAndUpdate(
+      {
+        _id: existing._id,
+        borrowerId: user._id,
+        status: 'active',
+        'returnInfo.initiatedAt': null,
+      },
+      {
+        $set: returnSet,
+        $push: {
+          statusHistory: {
+            status: 'return_requested',
+            changedBy: user._id,
+            changedAt: now,
+            note: payload.note || 'Return initiated by borrower.',
+          },
+        },
+      },
+      { new: true, runValidators: true },
+    )
+      .populate('resourceId', POPULATE_RESOURCE_FIELDS)
+      .populate('borrowerId', POPULATE_USER_FIELDS)
+      .populate('ownerId', POPULATE_USER_FIELDS)
+  } catch (error) {
+    throw mapBorrowPersistenceError(error)
+  }
+
+  if (!updated) {
+    throw new HttpValidationError(
+      'Borrowing is no longer active for return initiation.',
+      { statusCode: 409, code: 'INVALID_STATUS_TRANSITION' },
+    )
+  }
+
+  return formatBorrowRequest(updated, { viewer: user, now })
+}
+
+export async function confirmBorrowReturn({
+  user,
+  borrowRequestId,
+  body,
+  nowOverride = null,
+  afterReturnHook = null,
+  checkOpenHold = hasOpenBorrowHold,
+}) {
+  assertOwnerEligibility(user, { action: 'complete_existing' })
+  const validId = validateBorrowRequestId(borrowRequestId)
+  const payload = validateConfirmReturnPayload(body)
+
+  const confirmedDoc = await runBorrowTransaction(async (session) => {
+    const target = await BorrowRequest.findById(validId).session(session)
+    assertBorrowParticipant(target, user, { requiredRole: 'owner' })
+
+    if (
+      target.status !== 'return_requested' ||
+      !target.returnInfo?.initiatedAt ||
+      target.returnInfo?.confirmedAt
+    ) {
+      throw new HttpValidationError(
+        target.status === 'returned'
+          ? 'This borrowing return has already been confirmed.'
+          : 'Only return-requested borrowings initiated by the borrower can be confirmed.',
+        { statusCode: 409, code: 'INVALID_STATUS_TRANSITION' },
+      )
+    }
+
+    const now = nowOverride instanceof Date ? nowOverride : new Date()
+    const { isOverdue } = calculateOverdue(target, now)
+
+    const confirmSet = {
+      status: 'returned',
+      actualReturnedAt: now,
+      wasOverdue: isOverdue,
+      'returnInfo.confirmedAt': now,
+      'returnInfo.confirmedBy': user._id,
+      'returnInfo.condition': payload.condition,
+      'returnInfo.punctuality': payload.punctuality,
+    }
+    if (payload.ownerNote) {
+      confirmSet['returnInfo.ownerNote'] = payload.ownerNote
+    }
+
+    const updatedTarget = await BorrowRequest.findOneAndUpdate(
+      {
+        _id: target._id,
+        ownerId: user._id,
+        status: 'return_requested',
+        'returnInfo.initiatedAt': { $ne: null },
+        'returnInfo.confirmedAt': null,
+      },
+      {
+        $set: confirmSet,
+        $push: {
+          statusHistory: {
+            status: 'returned',
+            changedBy: user._id,
+            changedAt: now,
+            note:
+              payload.ownerNote ||
+              `Physical return confirmed by owner (${payload.condition}, ${payload.punctuality}).`,
+          },
+        },
+      },
+      { new: true, runValidators: true, session },
+    )
+
+    if (!updatedTarget) {
+      throw new HttpValidationError(
+        'Borrowing return is no longer awaiting owner confirmation.',
+        { statusCode: 409, code: 'INVALID_STATUS_TRANSITION' },
+      )
+    }
+
+    const otherOpenHold = await checkOpenHold(target.resourceId, { session })
+    const resource = await Resource.findById(target.resourceId).session(session)
+    const isRestorableCondition =
+      payload.condition === 'Excellent' || payload.condition === 'Good'
+
+    if (resource && !otherOpenHold) {
+      if (!isRestorableCondition || resource.moderationStatus !== 'published') {
+        await Resource.updateOne(
+          {
+            _id: resource._id,
+            availabilityStatus: { $in: ['borrowed', 'due_soon', 'available'] },
+          },
+          { $set: { availabilityStatus: 'unavailable' } },
+          { session },
+        )
+      } else {
+        await Resource.updateOne(
+          {
+            _id: resource._id,
+            moderationStatus: 'published',
+            availabilityStatus: { $in: ['borrowed', 'due_soon'] },
+          },
+          { $set: { availabilityStatus: 'available' } },
+          { session },
+        )
+      }
+    }
+
+    if (typeof afterReturnHook === 'function') {
+      await afterReturnHook({
+        session,
+        borrowRequest: updatedTarget,
+        resource,
+      })
+    }
+
+    return updatedTarget
+  })
+
+  const populated = await BorrowRequest.findById(confirmedDoc._id)
     .populate('resourceId', POPULATE_RESOURCE_FIELDS)
     .populate('borrowerId', POPULATE_USER_FIELDS)
     .populate('ownerId', POPULATE_USER_FIELDS)

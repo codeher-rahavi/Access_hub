@@ -3,11 +3,13 @@ import {
   approveBorrowRequestHandler,
   cancelBorrowRequestHandler,
   confirmBorrowHandoverHandler,
+  confirmBorrowReturnHandler,
   createBorrowRequestHandler,
   getBorrowRequestByIdHandler,
   listIncomingBorrowRequestsHandler,
   listMyBorrowRequestsHandler,
   rejectBorrowRequestHandler,
+  requestBorrowReturnHandler,
 } from '../controllers/borrowRequestController.js'
 import {
   authenticateUser,
@@ -32,5 +34,7 @@ borrowRequestRoutes.patch('/:id/approve', approveBorrowRequestHandler)
 borrowRequestRoutes.patch('/:id/reject', rejectBorrowRequestHandler)
 borrowRequestRoutes.patch('/:id/cancel', cancelBorrowRequestHandler)
 borrowRequestRoutes.patch('/:id/confirm-handover', confirmBorrowHandoverHandler)
+borrowRequestRoutes.patch('/:id/return-request', requestBorrowReturnHandler)
+borrowRequestRoutes.patch('/:id/confirm-return', confirmBorrowReturnHandler)
 
 export default borrowRequestRoutes
